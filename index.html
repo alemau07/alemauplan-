@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>alemau.panoramica</title>
+  <style>
+    :root {
+      /* Percorsi esatti dentro coso/img/ (tutte le immagini fisse) */
+      --img-palestra: url('img/imagine 1.png');
+      --img-piscina: url('img/imagine  5.jpeg');
+      --img-cibo: url('img/imagine 6.jpg');
+      --img-lavoro: url('img/imagine  7.jpeg');
+      --img-uni: url('img/imagine  8.jpeg');
+
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --line: #e5e5ea;
+
+      --c-home: #0071e3;
+      --c-home-soft: #eef6ff;
+
+      --c-palestra: #e11d48;
+      --c-palestra-soft: #fff1f2;
+
+      --c-piscina: #0284c7;
+      --c-piscina-soft: #e0f2fe;
+
+      --c-cibo: #d97706;
+      --c-cibo-soft: #fef3c7;
+
+      --c-lavoro: #059669;
+      --c-lavoro-soft: #d1fae5;
+
+      --c-uni: #7c3aed;
+      --c-uni-soft: #f3e8ff;
+
+      --radius: 20px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Barra superiore omogenea allineata ai bordi del contenitore */
+    .apple-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .apple-nav-bar {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-tag {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .apple-nav-bar a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0.86;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    .apple-nav-bar a:hover {
+      opacity: 1;
+    }
+
+    .lens-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .lens-btn:hover {
+      background: #e5e5ea;
+    }
+
+    .search-drawer-bar {
+      display: none;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .search-drawer-bar.open {
+      display: block;
+    }
+
+    .search-drawer-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 9px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-drawer-inner input {
+      flex: 1;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-close {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .search-status {
+      font-size: 0.76rem;
+      color: var(--c-home);
+      font-weight: 600;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 18px 8px;
+      display: none;
+    }
+
+    /* Pulsante pop-up freccia verso l'alto in basso a destra */
+    .scroll-top-popup {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 70;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+    }
+
+    .scroll-top-popup.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .scroll-top-popup:hover {
+      background: #f5f5f7;
+    }
+
+    /* Layout principale */
+    .page {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 36px 18px 115px;
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    .sec {
+      scroll-margin-top: 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .color-ribbon {
+      height: 6px;
+      border-radius: 999px;
+      width: 100%;
+    }
+
+    /* Banner grande colorato con titolo grande e sottotitolo più piccolo che gira dentro */
+    .media-strip {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 164px;
+      display: flex;
+      align-items: center;
+      padding: 24px;
+      color: #ffffff;
+    }
+
+    .media-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Sfumatura leggera sopra la foto così il testo resta sempre leggibile */
+    .media-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.18) 100%);
+    }
+
+    .banner-stack {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .banner-stack h1,
+    .banner-stack h2 {
+      font-size: clamp(2rem, 4.8vw, 2.9rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .banner-rotator {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+      letter-spacing: 0.01em;
+      min-height: 1.3em;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Card su bianco con dettagli colorati */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .apple-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-top h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .step-rows {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-rows li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .step-rows li span:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Scorrimento orizzontale */
+    .h-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .snap-card {
+      min-width: min(290px, 84vw);
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Piscina 5 livelli */
+    .lvl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lvl-pill {
+      border: 1px solid #7dd3fc;
+      background: var(--c-piscina-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .lvl-pill.active {
+      background: var(--c-piscina);
+      color: #ffffff;
+      border-color: var(--c-piscina);
+    }
+
+    /* Cibo */
+    .refresh-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid #f59e0b;
+      background: var(--c-cibo-soft);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+    }
+
+    .refresh-circle:hover {
+      transform: rotate(180deg);
+    }
+
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .meal-tile {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-top: 4px solid var(--c-cibo);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.86rem;
+    }
+
+    .meal-tile strong {
+      font-size: 0.96rem;
+      margin-bottom: 2px;
+    }
+
+    .meal-tile span {
+      color: var(--muted);
+    }
+
+    /* Università + Link + Gemini in basso */
+    .uni-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 14px;
+    }
+
+    .uni-box {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--c-uni);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .uni-box small {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--c-uni);
+    }
+
+    .uni-box h3 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .uni-box p {
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .uni-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .uni-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--c-uni-soft);
+      border: 1px solid #ddd6fe;
+      padding: 9px 14px;
+      border-radius: 999px;
+    }
+
+    .gemini-dock {
+      background: #ffffff;
+      border: 1px solid #86efac;
+      border-top: 4px solid #16a34a;
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gemini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .gemini-dots {
+      display: inline-flex;
+      gap: 5px;
+      margin-left: 6px;
+    }
+
+    .gemini-dots i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .gemini-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gemini-bar input {
+      flex: 1 1 240px;
+      padding: 11px 15px;
+      border-radius: 999px;
+      border: 1px solid #86efac;
+      background: #f0fdf4;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .gemini-bar input:focus {
+      background: #ffffff;
+      border-color: #16a34a;
+    }
+
+    .gemini-bar button {
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #16a34a, #0284c7, #7c3aed);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .gemini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gemini-item {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gemini-item button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Temi colore dedicati per sezione */
+    .t-home .color-ribbon { background: linear-gradient(90deg, #0071e3, #38bdf8); }
+    .t-home .media-strip { background: linear-gradient(120deg, #0071e3, #0284c7); }
+
+    .t-palestra .color-ribbon { background: linear-gradient(90deg, #e11d48, #fb7185); }
+    .t-palestra .media-strip { background: linear-gradient(120deg, #be123c, #e11d48); }
+    .t-palestra .chip { background: var(--c-palestra-soft); color: #be123c; }
+    .t-palestra .step-rows li { background: #fff1f2; }
+
+    .t-piscina .color-ribbon { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .t-piscina .media-strip { background: linear-gradient(120deg, #0369a1, #0ea5e9); }
+    .t-piscina .chip { background: var(--c-piscina-soft); color: #0369a1; }
+
+    .t-cibo .color-ribbon { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .t-cibo .media-strip { background: linear-gradient(120deg, #b45309, #f59e0b); }
+    .t-cibo .chip { background: var(--c-cibo-soft); color: #b45309; }
+
+    .t-lavoro .color-ribbon { background: linear-gradient(90deg, #059669, #34d399); }
+    .t-lavoro .media-strip { background: linear-gradient(120deg, #047857, #10b981); }
+    .t-lavoro .chip { background: var(--c-lavoro-soft); color: #047857; }
+
+    .t-uni .color-ribbon { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+    .t-uni .media-strip { background: linear-gradient(120deg, #6d28d9, #8b5cf6); }
+    .t-uni .chip { background: var(--c-uni-soft); color: #6d28d9; }
+
+    @media (max-width: 640px) {
+      .apple-nav-bar {
+        gap: 6px;
+        padding: 10px 12px;
+      }
+      .brand-tag,
+      .apple-nav-bar a {
+        font-size: 0.72rem;
+      }
+      .step-rows li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+      .step-rows li span:last-child {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra superiore omogenea con brand alemau.panoramica e lente d'ingrandimento a scomparsa -->
+  <nav class="apple-nav">
+    <div class="apple-nav-bar">
+      <a class="brand-tag" href="#panoramica">alemau.panoramica</a>
+      <a href="#panoramica">Panoramica</a>
+      <a href="#lavoro">Settimana</a>
+      <a href="#palestra">Palestra</a>
+      <a href="#piscina">Piscina</a>
+      <a href="#cibo">Cibo</a>
+      <a href="#lavoro">Lavoro</a>
+      <a href="#universita">Università</a>
+      <button class="lens-btn" id="lens-toggle" type="button" aria-label="Apri ricerca" title="Cerca">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="search-drawer-bar" id="search-drawer">
+      <div class="search-drawer-inner">
+        <input id="top-search" type="search" placeholder="Cerca in alemau.panoramica..." aria-label="Cerca nelle sezioni" />
+        <button class="search-close" id="search-close" type="button">Chiudi</button>
+      </div>
+      <div class="search-status" id="search-status"></div>
+    </div>
+  </nav>
+
+  <!-- Pulsante pop-up freccia verso l'alto in basso a destra -->
+  <button class="scroll-top-popup" id="scroll-top-btn" type="button" aria-label="Torna in alto" title="Torna in alto">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <main class="page">
+
+    <!-- PANORAMICA (nessuna foto) -->
+    <section class="sec t-home" id="panoramica" data-search="panoramica alemau.panoramica 3 dicembre lavoro piscina palestra universita">
+      <div class="color-ribbon"></div>
+      <div class="media-strip">
+        <div class="media-overlay"></div>
+        <div class="banner-stack">
+          <h1>Panoramica</h1>
+          <div class="banner-rotator" data-rotator="alemau.panoramica • 3 dicembre|Vista giornaliera">alemau.panoramica • 3 dicembre</div>
+        </div>
+      </div>
+      <div class="h-track" id="panoramica-track"></div>
+    </section>
+
+    <!-- PALESTRA (immagine 1.png fissa) -->
+    <section class="sec t-palestra" id="palestra" data-search="palestra giorno a giorno b bastone spalle petto chest press schiena gambe addominali">
+      <div class="color-ribbon"></div>
+      <div class="media-strip">
+        <div class="media-bg" style="background-image: var(--img-palestra);"></div>
+        <div class="media-overlay"></div>
+        <div class="banner-stack">
+          <h2>Palestra</h2>
+          <div class="banner-rotator" id="palestra-rotator">Giorno A</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="apple-card">
+          <div class="card-top">
+            <h3>Giorno A</h3>
+            <span class="chip">Carichi leggeri</span>
+          </div>
+          <ul class="step-rows">
+            <li><span>Spalle • Bastone per le spalle</span><span>Mobilità & attivazione</span></li>
+            <li><span>Petto • Chest press (gomiti ~45°)</span><span>Carico leggero</span></li>
+            <li><span>Schiena • Upper back + trazioni supine/neutre</span><span>Controllo scapolare</span></li>
+            <li><span>Gambe • Leg press + leg curl</span><span>Carico leggero</span></li>
+            <li><span>Addominali • Addominali</span><span>Chiusura</span></li>
+          </ul>
+        </div>
+
+        <div class="apple-card">
+          <div class="card-top">
+            <h3>Giorno B</h3>
+            <span class="chip">Carichi leggeri</span>
+          </div>
+          <ul class="step-rows">
+            <li><span>Spalle • Bastone per le spalle</span><span>Mobilità & attivazione</span></li>
+            <li><span>Petto • Chest press</span><span>Carico leggero</span></li>
+            <li><span>Schiena • Pull down + upper back / trazioni prone</span><span>Controllo scapolare</span></li>
+            <li><span>Gambe • Leg press station + leg extension</span><span>Carico leggero</span></li>
+            <li><span>Addominali • Addominali</span><span>Chiusura</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PISCINA (imagine  5.jpeg fissa) -->
+    <section class="sec t-piscina" id="piscina" data-search="piscina livelli 1 ora stile libero dorso rana delfino spalle">
+      <div class="color-ribbon"></div>
+      <div class="media-strip">
+        <div class="media-bg" style="background-image: var(--img-piscina);"></div>
+        <div class="media-overlay"></div>
+        <div class="banner-stack">
+          <h2>Piscina</h2>
+          <div class="banner-rotator" data-rotator="5 livelli (~1 ora)|Stile libero • Dorso • Rana • Delfino">5 livelli (~1 ora)</div>
+        </div>
+      </div>
+
+      <div class="apple-card">
+        <div class="card-top">
+          <h3>Seleziona livello vasca</h3>
+          <span class="chip" id="pool-chip">Livello 1 / 5</span>
+        </div>
+        <div class="lvl-row" id="pool-levels">
+          <button class="lvl-pill active" data-lvl="1">Livello 1</button>
+          <button class="lvl-pill" data-lvl="2">Livello 2</button>
+          <button class="lvl-pill" data-lvl="3">Livello 3</button>
+          <button class="lvl-pill" data-lvl="4">Livello 4</button>
+          <button class="lvl-pill" data-lvl="5">Livello 5</button>
+        </div>
+        <div id="pool-output" style="display:flex; flex-direction:column; gap:6px; font-size:0.92rem; color:var(--muted);"></div>
+      </div>
+    </section>
+
+    <!-- CIBO (imagine 6.jpg fissa) -->
+    <section class="sec t-cibo" id="cibo" data-search="cibo yogurt camomilla pranzo merenda cena settimana">
+      <div class="color-ribbon"></div>
+      <div class="media-strip">
+        <div class="media-bg" style="background-image: var(--img-cibo);"></div>
+        <div class="media-overlay"></div>
+        <div class="banner-stack">
+          <h2>Cibo</h2>
+          <div class="banner-rotator" data-rotator="Mattina: Yogurt|Sera: Camomilla">Mattina: Yogurt</div>
+        </div>
+      </div>
+
+      <div class="apple-card">
+        <div class="card-top">
+          <h3 id="cibo-title">Rotazione Settimanale #1</h3>
+          <button class="refresh-circle" id="cibo-refresh" title="Rigenera settimana" aria-label="Rigenera settimana">↻</button>
+        </div>
+        <div class="meals-grid" id="cibo-grid"></div>
+      </div>
+    </section>
+
+    <!-- LAVORO (imagine  7.jpeg fissa) -->
+    <section class="sec t-lavoro" id="lavoro" data-search="lavoro turni dicembre 17/21 10/14 11:30/15:30 libero">
+      <div class="color-ribbon"></div>
+      <div class="media-strip">
+        <div class="media-bg" style="background-image: var(--img-lavoro);"></div>
+        <div class="media-overlay"></div>
+        <div class="banner-stack">
+          <h2>Lavoro</h2>
+          <div class="banner-rotator" data-rotator="Turni & date|Calendario scorrevole">Turni & date</div>
+        </div>
+      </div>
+
+      <div class="h-track" id="lavoro-track"></div>
+    </section>
+
+    <!-- UNIVERSITÀ (imagine  8.jpeg fissa + Link utili + Barra Gemini in basso) -->
+    <section class="sec t-uni" id="universita" data-search="universita unict economia aziendale management brand management retail risorse umane diritto tributario">
+      <div class="color-ribbon"></div>
+      <div class="media-strip">
+        <div class="media-bg" style="background-image: var(--img-uni);"></div>
+        <div class="media-overlay"></div>
+        <div class="banner-stack">
+          <h2>Università</h2>
+          <div class="banner-rotator" data-rotator="Economia Aziendale — Management|Università di Catania">Economia Aziendale — Management</div>
+        </div>
+      </div>
+
+      <div class="uni-grid">
+        <div class="uni-box">
+          <small>Lunedì</small>
+          <h3>10:00–12:00 • Retail Management</h3>
+          <p>Aula AMPS • 14:30–16:30: Brand Management (Aula 1 + Teams) / Diritto Tributario (Aula AMPS + Teams)</p>
+        </div>
+        <div class="uni-box">
+          <small>Martedì</small>
+          <h3>14:30–16:30 • Brand Management & Retail Management</h3>
+          <p>16:30–18:30: Management delle Risorse Umane</p>
+        </div>
+        <div class="uni-box">
+          <small>Mercoledì</small>
+          <h3>12:00–14:00 • Diritto Tributario (Aula 4 + Teams)</h3>
+          <p>14:30–16:30: Retail Management (Aula AMPS) & Brand Management • 16:30–18:30: Management delle Risorse Umane</p>
+        </div>
+        <div class="uni-box">
+          <small>Giovedì</small>
+          <h3>08:00–10:00 • Management delle Risorse Umane</h3>
+          <p>Aula 1 + Teams • Materie: Brand Management, Retail Management, Management delle Risorse Umane, Diritto Tributario</p>
+        </div>
+      </div>
+
+      <div class="apple-card">
+        <div class="card-top">
+          <h3>Link Utili UniCT</h3>
+          <span class="chip">Portale & Docenti</span>
+        </div>
+        <div class="uni-links">
+          <a href="https://www.unict.it/it/didattica/lauree-triennali/economia-aziendale" target="_blank" rel="noopener noreferrer">Economia Aziendale — Management (UniCT) →</a>
+          <a href="https://www.dei.unict.it/" target="_blank" rel="noopener noreferrer">Docenti & Dipartimento (DEI UniCT) →</a>
+          <a href="https://www.dei.unict.it/didattica/corsi-di-studio" target="_blank" rel="noopener noreferrer">Materie & Piani di Studio UniCT →</a>
+          <a href="https://www.unict.it/" target="_blank" rel="noopener noreferrer">Portale Università di Catania →</a>
+        </div>
+      </div>
+
+      <!-- Barra Gemini in basso -->
+      <div class="gemini-dock" id="gemini-bottom">
+        <div class="gemini-head">
+          <span>
+            Gemini
+            <span class="gemini-dots" aria-hidden="true">
+              <i style="background:#2563eb;"></i>
+              <i style="background:#7c3aed;"></i>
+              <i style="background:#ec4899;"></i>
+              <i style="background:#16a34a;"></i>
+            </span>
+          </span>
+          <span style="font-size:0.78rem; color:var(--muted);">Aggiornamento rapido in basso</span>
+        </div>
+        <form class="gemini-bar" id="gemini-form">
+          <input id="gemini-input" type="text" placeholder="Scrivi qui cosa vuoi annotare o aggiornare..." required />
+          <button type="submit">Invia</button>
+        </form>
+        <div class="gemini-list" id="gemini-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const GIORNI = [
+      { giorno: "1 dicembre", wd: "Martedì", lavoro: "Da definire", piscina: "1h livello base", palestra: "Giorno B", uni: "14:30–16:30 Brand/Retail • 16:30–18:30 Risorse Umane" },
+      { giorno: "2 dicembre", wd: "Mercoledì", lavoro: "Da definire", piscina: "1h sciolto", palestra: "Recupero / mobilità", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
+      { giorno: "3 dicembre", wd: "Giovedì", lavoro: "Gestione giornata", piscina: "1h livello 1–2", palestra: "Giorno A / mobilità", uni: "08:00–10:00 Management delle Risorse Umane (Aula 1 + Teams)" },
+      { giorno: "4 dicembre", wd: "Venerdì", lavoro: "17:00 – 21:00", piscina: "1h mattina (opzione)", palestra: "Giorno B", uni: "Studio autonomo" },
+      { giorno: "5 dicembre", wd: "Sabato", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Giorno A", uni: "Ripasso / organizzazione" },
+      { giorno: "6 dicembre", wd: "Domenica", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Mobilità leggera", uni: "Pianificazione" },
+      { giorno: "7 dicembre", wd: "Lunedì", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Giorno A", uni: "10:00 Retail • 14:30 Brand / Tributario" },
+      { giorno: "8 dicembre", wd: "Martedì", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Giorno B", uni: "14:30 Brand/Retail • 16:30 Risorse Umane" },
+      { giorno: "9 dicembre", wd: "Mercoledì", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Giorno A", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
+      { giorno: "10 dicembre", wd: "Giovedì", lavoro: "Libero", piscina: "1h ritmo medio", palestra: "Giorno B", uni: "08:00–10:00 Management delle Risorse Umane" },
+      { giorno: "11 dicembre", wd: "Venerdì", lavoro: "Libero", piscina: "1h ritmo medio", palestra: "Giorno A", uni: "Studio / esercitazioni" },
+      { giorno: "12 dicembre", wd: "Sabato", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Giorno B", uni: "Ripasso" },
+      { giorno: "13 dicembre", wd: "Domenica", lavoro: "11:30 – 15:30", piscina: "1h sera / recupero", palestra: "Mobilità leggera", uni: "Pianificazione" }
+    ];
+
+    function renderPanoramica() {
+      const ordinati = [...GIORNI.slice(2), ...GIORNI.slice(0, 2)];
+      document.getElementById("panoramica-track").innerHTML = ordinati.map(d => `
+        <div class="snap-card" style="border-top: 4px solid var(--c-home);">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:6px; border-bottom:1px solid var(--line);">
+            <strong>${d.giorno}</strong>
+            <span style="font-size:0.78rem; color:var(--muted); font-weight:700;">${d.wd}</span>
+          </div>
+          <div style="font-size:0.86rem; color:var(--muted); display:flex; flex-direction:column; gap:4px;">
+            <div><b style="color:var(--text);">Lavoro:</b> ${d.lavoro}</div>
+            <div><b style="color:var(--text);">Piscina:</b> ${d.piscina}</div>
+            <div><b style="color:var(--text);">Palestra:</b> ${d.palestra}</div>
+            <div><b style="color:var(--text);">Università:</b> ${d.uni}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderLavoro() {
+      document.getElementById("lavoro-track").innerHTML = GIORNI.map(d => {
+        const free = d.lavoro.toLowerCase() === "libero";
+        return `
+          <div class="snap-card" style="min-width:175px; border-left:4px solid var(--c-lavoro); background:${free ? "var(--c-lavoro-soft)" : "#ffffff"};">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">${d.giorno}</div>
+            <div style="font-size:1.1rem; font-weight:800; color:var(--text); margin-top:4px;">${d.lavoro}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const LIVELLI_PISCINA = {
+      1: {
+        titolo: "Livello 1 (~60 min) — Ambientamento",
+        testo: "10' riscaldamento (dorso sciolto + rana lenta) • 20' stile libero facile con pause al muretto • 15' dorso e rana alternati • 10' scivolamenti e galleggiamento • 5' defaticamento.",
+        spalle: "Ritmo tranquillo per ambientare le spalle e l'ora in acqua."
+      },
+      2: {
+        titolo: "Livello 2 (~60 min) — Presa d'Acqua & Spalle",
+        testo: "10' riscaldamento misto • 22' stile libero costante • 15' dorso e rana • 8' delfino leggero a brevi tratti (15m alternati a stile) • 5' scioglimento.",
+        spalle: "Piccoli tratti di delfino controllato per attivare il cingolo scapolare."
+      },
+      3: {
+        titolo: "Livello 3 (~60 min) — Ritmo Variato",
+        testo: "10' riscaldamento • 24' stile libero a ritmo medio • 14' dorso e rana a blocchi • 7' delfino leggero frazionato • 5' defaticamento.",
+        spalle: "Equilibrio tra stili senza sovraccaricare la spalla."
+      },
+      4: {
+        titolo: "Livello 4 (~60 min) — Continuità",
+        testo: "10' riscaldamento • 26' stile libero e dorso alternati • 12' rana e stile • 7' delfino controllato • 5' scioglimento.",
+        spalle: "Tenuta sull'ora intera restando in margine di sicurezza."
+      },
+      5: {
+        titolo: "Livello 5 (~60 min) — Massimo del Ciclo",
+        testo: "10' riscaldamento • 28' stile libero e dorso con cambi di ritmo • 12' rana e stile • 6' delfino leggero • 4' defaticamento.",
+        spalle: "Più impegnativo rispetto al livello 1 ma calibrato per non arrivare distrutto."
+      }
+    };
+
+    function renderPiscina(lvl) {
+      const item = LIVELLI_PISCINA[lvl];
+      document.getElementById("pool-chip").textContent = `Livello ${lvl} / 5 • ~1h`;
+      document.getElementById("pool-output").innerHTML = `
+        <strong style="color:var(--text); font-size:1rem;">${item.titolo}</strong>
+        <span>${item.testo}</span>
+        <span><b style="color:var(--text);">Spalle:</b> ${item.spalle}</span>
+      `;
+    }
+
+    document.getElementById("pool-levels").addEventListener("click", e => {
+      const btn = e.target.closest(".lvl-pill");
+      if (!btn) return;
+      document.querySelectorAll(".lvl-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPiscina(btn.dataset.lvl);
+    });
+
+    const ROTAZIONI_CIBO = [
+      [
+        { giorno: "Lunedì", mattina: "Yogurt", pranzo: "Pasta (130 g) con tonno e pomodorini", merenda: "Frutta fresca + mandorle", cena: "Pollo alla piastra, verdure e pane", sera: "Camomilla" },
+        { giorno: "Martedì", mattina: "Yogurt", pranzo: "Riso (130 g) con zucchine e legumi", merenda: "Banana o mela", cena: "Merluzzo al forno, insalata e patate", sera: "Camomilla" },
+        { giorno: "Mercoledì", mattina: "Yogurt", pranzo: "Pasta (140 g) con verdure e ricotta", merenda: "Frutta secca o mela", cena: "Tacchino o uova, spinaci e pane", sera: "Camomilla" },
+        { giorno: "Giovedì", mattina: "Yogurt", pranzo: "Farro/orzo (130 g) con verdure grigliate", merenda: "Frutta di stagione", cena: "Pesce azzurro o carne bianca, verdure", sera: "Camomilla" },
+        { giorno: "Venerdì", mattina: "Yogurt", pranzo: "Pasta (130 g) con broccoli e olio a crudo", merenda: "Frutta fresca", cena: "Bistecca magra o pesce, contorno", sera: "Camomilla" },
+        { giorno: "Sabato", mattina: "Yogurt", pranzo: "Riso o pasta (150 g) con sugo semplice", merenda: "Frutta + noci", cena: "Seconda scelta proteica + verdure", sera: "Camomilla" },
+        { giorno: "Domenica", mattina: "Yogurt", pranzo: "Pasta (150–180 g a piacere) + verdure", merenda: "Frutta fresca", cena: "Zuppa o piatto leggero con proteine", sera: "Camomilla" }
+      ],
+      [
+        { giorno: "Lunedì", mattina: "Yogurt", pranzo: "Riso basmati (130 g) con pollo e verdure", merenda: "Mela + mandorle", cena: "Orata o platessa, bietole e pane", sera: "Camomilla" },
+        { giorno: "Martedì", mattina: "Yogurt", pranzo: "Pasta (130 g) con ceci o lenticchie", merenda: "Pera o kiwi", cena: "Frittata al forno, insalata e patate", sera: "Camomilla" },
+        { giorno: "Mercoledì", mattina: "Yogurt", pranzo: "Riso (130 g) con tonno e olive", merenda: "Frutta + noci", cena: "Tacchino ai ferri, verdure e pane", sera: "Camomilla" },
+        { giorno: "Giovedì", mattina: "Yogurt", pranzo: "Pasta (140 g) con melanzane/peperoni", merenda: "Arancia o banana", cena: "Pesce bianco, spinaci e patate", sera: "Camomilla" },
+        { giorno: "Venerdì", mattina: "Yogurt", pranzo: "Riso (130 g) con funghi e prezzemolo", merenda: "Frutta fresca", cena: "Pollo o tacchino, verdure grigliate", sera: "Camomilla" },
+        { giorno: "Sabato", mattina: "Yogurt", pranzo: "Pasta (150 g) al pomodoro e basilico", merenda: "Frutta di stagione", cena: "Pesce o uova, verdure cotte", sera: "Camomilla" },
+        { giorno: "Domenica", mattina: "Yogurt", pranzo: "Pasta (150–180 g a piacere) + contorno", merenda: "Frutta fresca", cena: "Vellutata/minestrone + fonte proteica", sera: "Camomilla" }
+      ]
+    ];
+
+    let idxCibo = 0;
+
+    function renderCibo() {
+      const giorni = ROTAZIONI_CIBO[idxCibo];
+      document.getElementById("cibo-title").textContent = `Rotazione Settimanale #${idxCibo + 1}`;
+      document.getElementById("cibo-grid").innerHTML = giorni.map(d => `
+        <div class="meal-tile">
+          <strong>${d.giorno}</strong>
+          <span><b>Mattina:</b> ${d.mattina}</span>
+          <span><b>Pranzo:</b> ${d.pranzo}</span>
+          <span><b>Merenda:</b> ${d.merenda}</span>
+          <span><b>Cena:</b> ${d.cena}</span>
+          <span><b>Sera:</b> ${d.sera}</span>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("cibo-refresh").addEventListener("click", () => {
+      idxCibo = (idxCibo + 1) % ROTAZIONI_CIBO.length;
+      renderCibo();
+    });
+
+    // Sottotitolo dinamico che gira sotto il titolo grande dentro ogni banner
+    const palestraRot = document.getElementById("palestra-rotator");
+    const palestraSteps = ["Giorno A", "Giorno B"];
+    let pIdx = 0;
+    setInterval(() => {
+      pIdx = (pIdx + 1) % palestraSteps.length;
+      palestraRot.textContent = palestraSteps[pIdx];
+    }, 2600);
+
+    document.querySelectorAll(".banner-rotator[data-rotator]").forEach(el => {
+      const items = el.dataset.rotator.split("|");
+      if (items.length < 2) return;
+      let i = 0;
+      setInterval(() => {
+        i = (i + 1) % items.length;
+        el.textContent = items[i];
+      }, 3200);
+    });
+
+    // Lente d'ingrandimento a scomparsa per la barra di ricerca
+    const lensToggle = document.getElementById("lens-toggle");
+    const searchDrawer = document.getElementById("search-drawer");
+    const searchClose = document.getElementById("search-close");
+    const searchInput = document.getElementById("top-search");
+    const searchStatus = document.getElementById("search-status");
+
+    function resetSearch() {
+      searchInput.value = "";
+      document.querySelectorAll(".sec").forEach(s => s.style.display = "");
+      searchStatus.style.display = "none";
+    }
+
+    lensToggle.addEventListener("click", () => {
+      const isOpen = searchDrawer.classList.toggle("open");
+      if (isOpen) {
+        setTimeout(() => searchInput.focus(), 40);
+      } else {
+        resetSearch();
+      }
+    });
+
+    searchClose.addEventListener("click", () => {
+      searchDrawer.classList.remove("open");
+      resetSearch();
+    });
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      const secs = document.querySelectorAll(".sec");
+      if (!q) {
+        secs.forEach(s => s.style.display = "");
+        searchStatus.style.display = "none";
+        return;
+      }
+      let matches = 0;
+      secs.forEach(s => {
+        const hay = (s.dataset.search + " " + s.innerText).toLowerCase();
+        const ok = hay.includes(q);
+        s.style.display = ok ? "" : "none";
+        if (ok) matches++;
+      });
+      searchStatus.style.display = "block";
+      searchStatus.textContent = matches ? `Risultati per "${searchInput.value.trim()}": ${matches} sezioni` : `Nessuna sezione trovata per "${searchInput.value.trim()}"`;
+    });
+
+    // Pulsante pop-up freccia verso l'alto in basso a destra
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+    window.addEventListener("scroll", () => {
+      scrollTopBtn.classList.toggle("visible", window.scrollY > 240);
+    }, { passive: true });
+
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Barra Gemini in basso
+    const GEM_KEY = "alemau_panoramica_gemini_notes_v1";
+    function readGem() { return JSON.parse(localStorage.getItem(GEM_KEY) || "[]"); }
+    function writeGem(arr) { localStorage.setItem(GEM_KEY, JSON.stringify(arr)); }
+
+    function renderGem() {
+      const list = document.getElementById("gemini-list");
+      const items = readGem();
+      list.innerHTML = items.map(it => `
+        <div class="gemini-item">
+          <span><b>Gemini:</b> ${escapeHtml(it.text)}</span>
+          <button onclick="delGem(${it.id})" title="Elimina">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function delGem(id) {
+      writeGem(readGem().filter(it => it.id !== id));
+      renderGem();
+    }
+
+    document.getElementById("gemini-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("gemini-input");
+      const val = inp.value.trim();
+      if (!val) return;
+      const items = readGem();
+      items.unshift({ id: Date.now(), text: val });
+      writeGem(items);
+      inp.value = "";
+      renderGem();
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    renderPanoramica();
+    renderLavoro();
+    renderPiscina(1);
+    renderCibo();
+    renderGem();
+  </script>
+</body>
+</html>
