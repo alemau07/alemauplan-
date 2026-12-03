@@ -6,12 +6,12 @@
   <title>alemau.panoramica</title>
   <style>
     :root {
-      /* Percorsi esatti dentro coso/img/ (tutte le immagini fisse) */
+      /* Percorsi esatti dentro img/ (tutte le immagini fisse) */
       --img-palestra: url('img/imagine 1.png');
-      --img-piscina: url('img/imagine  5.jpeg');
+      --img-piscina: url('img/suca5.jpg');
       --img-cibo: url('img/imagine 6.jpg');
-      --img-lavoro: url('img/imagine  7.jpeg');
-      --img-uni: url('img/imagine  8.jpeg');
+      --img-lavoro: url('img/a7.jpg');
+      --img-uni: url('img/a8.jpg');
 
       --bg: #ffffff;
       --surface: #f5f5f7;
@@ -77,16 +77,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-
-    .brand-tag {
-      text-decoration: none;
-      color: var(--text);
-      font-size: 0.86rem;
-      font-weight: 800;
-      letter-spacing: -0.015em;
-      white-space: nowrap;
-      flex-shrink: 0;
     }
 
     .apple-nav-bar a {
@@ -616,7 +606,6 @@
         gap: 6px;
         padding: 10px 12px;
       }
-      .brand-tag,
       .apple-nav-bar a {
         font-size: 0.72rem;
       }
@@ -633,10 +622,9 @@
 </head>
 <body>
 
-  <!-- Barra superiore omogenea con brand alemau.panoramica e lente d'ingrandimento a scomparsa -->
+  <!-- Barra superiore omogenea con lente d'ingrandimento a scomparsa -->
   <nav class="apple-nav">
     <div class="apple-nav-bar">
-      <a class="brand-tag" href="#panoramica">alemau.panoramica</a>
       <a href="#panoramica">Panoramica</a>
       <a href="#lavoro">Settimana</a>
       <a href="#palestra">Palestra</a>
@@ -654,7 +642,7 @@
 
     <div class="search-drawer-bar" id="search-drawer">
       <div class="search-drawer-inner">
-        <input id="top-search" type="search" placeholder="Cerca in alemau.panoramica..." aria-label="Cerca nelle sezioni" />
+        <input id="top-search" type="search" placeholder="Cerca nelle sezioni..." aria-label="Cerca nelle sezioni" />
         <button class="search-close" id="search-close" type="button">Chiudi</button>
       </div>
       <div class="search-status" id="search-status"></div>
@@ -677,13 +665,13 @@
         <div class="media-overlay"></div>
         <div class="banner-stack">
           <h1>Panoramica</h1>
-          <div class="banner-rotator" data-rotator="alemau.panoramica • 3 dicembre|Vista giornaliera">alemau.panoramica • 3 dicembre</div>
+          <div class="banner-rotator" data-rotator="3 dicembre|Vista giornaliera">3 dicembre</div>
         </div>
       </div>
       <div class="h-track" id="panoramica-track"></div>
     </section>
 
-    <!-- PALESTRA (immagine 1.png fissa) -->
+    <!-- PALESTRA (imagine 1.png fissa) -->
     <section class="sec t-palestra" id="palestra" data-search="palestra giorno a giorno b bastone spalle petto chest press schiena gambe addominali">
       <div class="color-ribbon"></div>
       <div class="media-strip">
@@ -726,7 +714,7 @@
       </div>
     </section>
 
-    <!-- PISCINA (imagine  5.jpeg fissa) -->
+    <!-- PISCINA (suca5.jpg fissa) -->
     <section class="sec t-piscina" id="piscina" data-search="piscina livelli 1 ora stile libero dorso rana delfino spalle">
       <div class="color-ribbon"></div>
       <div class="media-strip">
@@ -775,7 +763,7 @@
       </div>
     </section>
 
-    <!-- LAVORO (imagine  7.jpeg fissa) -->
+    <!-- LAVORO (a7.jpg fissa) -->
     <section class="sec t-lavoro" id="lavoro" data-search="lavoro turni dicembre 17/21 10/14 11:30/15:30 libero">
       <div class="color-ribbon"></div>
       <div class="media-strip">
@@ -790,7 +778,7 @@
       <div class="h-track" id="lavoro-track"></div>
     </section>
 
-    <!-- UNIVERSITÀ (imagine  8.jpeg fissa + Link utili + Barra Gemini in basso) -->
+    <!-- UNIVERSITÀ (a8.jpg fissa + Link utili + Barra Gemini in basso) -->
     <section class="sec t-uni" id="universita" data-search="universita unict economia aziendale management brand management retail risorse umane diritto tributario">
       <div class="color-ribbon"></div>
       <div class="media-strip">
