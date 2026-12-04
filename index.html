@@ -39,7 +39,7 @@
       --c-uni: #8b2cf5;
       --c-uni-soft: rgba(139, 44, 245, 0.12);
 
-      --c-sat: #0ea5e9;
+      --c-sat: #8c96a6;
 
       --radius: 18px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
@@ -1375,7 +1375,7 @@
       btn.addEventListener("click", () => startPlanetZoomThenScroll(btn.dataset.target));
     });
 
-    /* Sistema Solare 3D */
+    /* Sistema Solare 3D: pianeti senza strisce del proprio colore + satellite grigio */
     const solarCanvas = document.getElementById("solar-canvas");
     const sCtx = solarCanvas.getContext("2d", { alpha: true });
 
@@ -1395,9 +1395,9 @@
       vel: { x: 0.0036, y: 0.0006, z: -0.0031 },
       steerPhase: 0.4,
       radius3D: 0.52,
-      color: "#0ea5e9",
-      dark: "#064463",
-      light: "#7dd3fc"
+      color: "#8c96a6",
+      dark: "#475569",
+      light: "#cbd5e1"
     };
 
     const DEFAULT_CAM_POS = { x: 0, y: 9.5, z: 24 };
@@ -1505,7 +1505,7 @@
       sCtx.fill();
     }
 
-    function drawRealisticSphere3D(sx, sy, radPx, body) {
+    function drawCleanSphere3D(sx, sy, radPx, body) {
       const halo = sCtx.createRadialGradient(sx, sy, radPx * 0.75, sx, sy, radPx * 1.42);
       halo.addColorStop(0, body.color + "33");
       halo.addColorStop(1, body.color + "00");
@@ -1525,49 +1525,14 @@
         radPx * 1.05
       );
       grad.addColorStop(0, body.light || "#ffffff");
-      grad.addColorStop(0.32, body.color);
-      grad.addColorStop(0.82, body.dark || body.color);
-      grad.addColorStop(1, "#090c12");
+      grad.addColorStop(0.35, body.color);
+      grad.addColorStop(0.85, body.dark || body.color);
+      grad.addColorStop(1, body.dark || body.color);
 
-      sCtx.save();
       sCtx.beginPath();
       sCtx.arc(sx, sy, radPx, 0, Math.PI * 2);
       sCtx.fillStyle = grad;
       sCtx.fill();
-      sCtx.clip();
-
-      sCtx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-      sCtx.lineWidth = Math.max(1, radPx * 0.12);
-      for (const frac of [-0.35, 0.05, 0.42]) {
-        sCtx.beginPath();
-        sCtx.ellipse(
-          sx,
-          sy + radPx * frac,
-          radPx * 1.05,
-          radPx * 0.24,
-          -0.22,
-          0,
-          Math.PI * 2
-        );
-        sCtx.stroke();
-      }
-
-      const spec = sCtx.createRadialGradient(
-        sx - radPx * 0.42,
-        sy - radPx * 0.42,
-        0.5,
-        sx - radPx * 0.42,
-        sy - radPx * 0.42,
-        radPx * 0.38
-      );
-      spec.addColorStop(0, "rgba(255, 255, 255, 0.72)");
-      spec.addColorStop(1, "rgba(255, 255, 255, 0)");
-      sCtx.fillStyle = spec;
-      sCtx.beginPath();
-      sCtx.arc(sx - radPx * 0.42, sy - radPx * 0.42, radPx * 0.38, 0, Math.PI * 2);
-      sCtx.fill();
-
-      sCtx.restore();
     }
 
     function startPlanetZoomThenScroll(targetId) {
@@ -1787,7 +1752,7 @@
           sCtx.stroke();
         }
 
-        drawRealisticSphere3D(sx, sy, radPx, body);
+        drawCleanSphere3D(sx, sy, radPx, body);
 
         sCtx.font = body.isSun
           ? `700 ${mobile ? 12 : 13.5}px ${getComputedStyle(document.body).fontFamily}`
@@ -1920,7 +1885,7 @@
       const h = satGameCanvas.height;
       gCtx.clearRect(0, 0, w, h);
 
-      gCtx.fillStyle = "#0ea5e9";
+      gCtx.fillStyle = "#8c96a6";
       gCtx.beginPath();
       gCtx.arc(w * 0.5, h * 0.5, 10, 0, Math.PI * 2);
       gCtx.fill();
@@ -1969,7 +1934,7 @@
         t.px = x;
         t.py = y;
 
-        gCtx.fillStyle = "#0ea5e9";
+        gCtx.fillStyle = "#8c96a6";
         gCtx.beginPath();
         gCtx.arc(x, y, t.radius, 0, Math.PI * 2);
         gCtx.fill();
