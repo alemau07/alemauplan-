@@ -79,7 +79,6 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      pointer-events: none;
     }
 
     .top-analog-clock {
@@ -93,12 +92,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .top-analog-clock:hover {
+      border-color: var(--c-home);
+      transform: scale(1.04);
+    }
+
+    .top-analog-clock:active {
+      transform: scale(0.96);
     }
 
     #analog-clock-canvas {
       width: 32px;
       height: 32px;
       display: block;
+      pointer-events: none;
     }
 
     .top-day-label {
@@ -111,6 +122,26 @@
       border-radius: 999px;
       border: 1px solid var(--line);
       white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .top-digital-readout {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.96);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 4px 12px rgba(15, 19, 26, 0.1);
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+    }
+
+    .top-digital-readout.is-open {
+      display: inline-block;
     }
 
     /* Indice argomenti in alto */
@@ -935,6 +966,10 @@
         font-size: 0.58rem;
         padding: 1px 5px;
       }
+      .top-digital-readout {
+        font-size: 0.64rem;
+        padding: 2px 7px;
+      }
       .solar-zones-top {
         max-width: calc(100vw - 88px);
         gap: 8px;
@@ -976,11 +1011,12 @@
 <body>
 
   <!-- Orologio minimale analogico + giorno in cui si guarda in alto a destra -->
-  <div class="top-clock-stack" aria-hidden="true">
-    <div class="top-analog-clock" title="Ora attuale">
+  <div class="top-clock-stack">
+    <button type="button" class="top-analog-clock" id="top-clock-btn" title="Mostra o nascondi ora esatta" aria-label="Mostra o nascondi ora esatta" aria-expanded="false">
       <canvas id="analog-clock-canvas" width="64" height="64"></canvas>
-    </div>
+    </button>
     <span class="top-day-label" id="top-day-label"></span>
+    <span class="top-digital-readout" id="top-digital-readout" aria-live="polite"></span>
   </div>
 
   <header class="solar-zones-top" id="solar-zones-top" aria-label="Argomenti">
@@ -1030,11 +1066,11 @@
 
   <main class="page" id="page-container">
 
-    <section class="sec sec-reveal t-home" id="panoramica" data-search="panoramica alemau.panoramica 3 dicembre lavoro piscina palestra universita">
+    <section class="sec sec-reveal t-home" id="panoramica" data-search="panoramica alemau.panoramica lavoro piscina palestra universita">
       <div class="topic-header">
         <div class="topic-title-wrap">
           <h1>Panoramica</h1>
-          <span class="topic-rotator" id="panoramica-rotator">3 dicembre // Vista giornaliera</span>
+          <span class="topic-rotator" id="panoramica-rotator">Vista giornaliera</span>
         </div>
         <span class="topic-dot-tag">Agenda</span>
       </div>
@@ -1270,13 +1306,41 @@
     let cachedFontFamily = getComputedStyle(document.body).fontFamily;
     let isMobileCache = window.innerWidth <= 640;
 
-    /* Orologio minimale analogico in alto a destra + giorno corrente */
+    /* Orologio minimale analogico in alto a destra + giorno corrente + ora digitale al click */
     const clockCanvas = document.getElementById("analog-clock-canvas");
     const cCtx = clockCanvas.getContext("2d");
     const topDayLabel = document.getElementById("top-day-label");
+    const topClockBtn = document.getElementById("top-clock-btn");
+    const topDigitalReadout = document.getElementById("top-digital-readout");
 
     const GIORNI_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
     const MESI_SHORT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+
+    let clockReadoutOpen = false;
+    let lastSecondText = "";
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function updateDigitalClockText(now) {
+      if (!clockReadoutOpen) return;
+      const text = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      if (text !== lastSecondText) {
+        lastSecondText = text;
+        topDigitalReadout.textContent = text;
+      }
+    }
+
+    topClockBtn.addEventListener("click", () => {
+      clockReadoutOpen = !clockReadoutOpen;
+      topClockBtn.setAttribute("aria-expanded", String(clockReadoutOpen));
+      topDigitalReadout.classList.toggle("is-open", clockReadoutOpen);
+      if (clockReadoutOpen) {
+        lastSecondText = "";
+        updateDigitalClockText(new Date());
+      }
+    });
 
     function updateDayLabel() {
       const now = new Date();
@@ -1296,6 +1360,8 @@
       const sec = now.getSeconds() + now.getMilliseconds() / 1000;
       const min = now.getMinutes() + sec / 60;
       const hr = (now.getHours() % 12) + min / 60;
+
+      updateDigitalClockText(now);
 
       cCtx.clearRect(0, 0, w, h);
 
@@ -1346,6 +1412,25 @@
       { giorno: "12 dicembre", wd: "Sabato", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Giorno B", uni: "Ripasso" },
       { giorno: "13 dicembre", wd: "Domenica", lavoro: "11:30 – 15:30", piscina: "1h sera / recupero", palestra: "Mobilità leggera", uni: "Pianificazione" }
     ];
+
+    function getDeviceDayIndex() {
+      const now = new Date();
+      const dayNum = now.getDate();
+      const exactIdx = GIORNI.findIndex(d => parseInt(d.giorno, 10) === dayNum);
+      if (exactIdx !== -1) return exactIdx;
+
+      let closestIdx = 0;
+      let minDiff = Infinity;
+      GIORNI.forEach((d, i) => {
+        const gNum = parseInt(d.giorno, 10);
+        const diff = Math.abs(gNum - dayNum);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = i;
+        }
+      });
+      return closestIdx;
+    }
 
     const homeScrollFab = document.getElementById("home-scroll-fab");
     const topZoneBtns = Array.from(document.querySelectorAll(".solar-zone-link"));
@@ -2004,8 +2089,9 @@
       const nextBtn = document.getElementById("pano-next");
       const count = GIORNI.length;
 
-      let pos = 2.0;
-      let targetPos = 2.0;
+      const startIdx = getDeviceDayIndex();
+      let pos = startIdx;
+      let targetPos = startIdx;
       let isDragging = false;
       let dragStartX = 0;
       let dragStartPos = 0;
