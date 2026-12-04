@@ -998,7 +998,7 @@
     </div>
   </section>
 
-  <!-- Flash pieno schermo del colore del pianeta subito dopo lo zoom -->
+  <!-- Flash pieno schermo del colore del pianeta dopo lo zoom -->
   <div class="planet-color-flash" id="planet-color-flash" aria-hidden="true"></div>
 
   <!-- Gioco semplice legato al satellite -->
@@ -1266,16 +1266,21 @@
   </main>
 
   <script>
+    /* Font e layout cachati per evitare getComputedStyle nei frame */
+    let cachedFontFamily = getComputedStyle(document.body).fontFamily;
+    let isMobileCache = window.innerWidth <= 640;
+
     /* Orologio minimale analogico in alto a destra + giorno corrente */
     const clockCanvas = document.getElementById("analog-clock-canvas");
     const cCtx = clockCanvas.getContext("2d");
     const topDayLabel = document.getElementById("top-day-label");
 
+    const GIORNI_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+    const MESI_SHORT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+
     function updateDayLabel() {
       const now = new Date();
-      const giorniSettimana = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
-      const mesi = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
-      topDayLabel.textContent = `${now.getDate()} ${mesi[now.getMonth()]} • ${giorniSettimana[now.getDay()]}`;
+      topDayLabel.textContent = `${now.getDate()} ${MESI_SHORT[now.getMonth()]} • ${GIORNI_SHORT[now.getDay()]}`;
     }
     updateDayLabel();
     setInterval(updateDayLabel, 30000);
@@ -1413,10 +1418,6 @@
     let lastTs = performance.now();
     let hitTargets = [];
 
-    function isMobileViewport() {
-      return window.innerWidth <= 640;
-    }
-
     function sub3(a, b) {
       return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
     }
@@ -1440,7 +1441,7 @@
 
     function getBodyWorldPos(b) {
       if (b.isSun) return { x: 0, y: 0, z: 0 };
-      const mobileScale = isMobileViewport() ? 0.78 : 1;
+      const mobileScale = isMobileCache ? 0.78 : 1;
       return {
         x: Math.cos(b.angle) * b.orbitR * mobileScale,
         y: b.yOffset,
@@ -1461,7 +1462,7 @@
       v.y += ay * dt;
       v.z += az * dt;
 
-      const maxR = isMobileViewport() ? 10.5 : 14.5;
+      const maxR = isMobileCache ? 10.5 : 14.5;
       const rDist = Math.hypot(p.x, p.z);
       if (rDist > maxR) {
         v.x -= (p.x / rDist) * 0.000004 * dt;
@@ -1557,6 +1558,8 @@
     }
 
     function resizeSolarCanvas() {
+      isMobileCache = window.innerWidth <= 640;
+      cachedFontFamily = getComputedStyle(document.body).fontFamily;
       const rect = solarCanvas.parentElement.getBoundingClientRect();
       cssW = Math.max(280, rect.width);
       cssH = Math.max(260, rect.height);
@@ -1600,7 +1603,7 @@
       sCtx.clearRect(0, 0, cssW, cssH);
       const cx = cssW * 0.5;
       const cy = cssH * 0.54;
-      const mobile = isMobileViewport();
+      const mobile = isMobileCache;
       const focal = Math.min(cssW, cssH) * (mobile ? 0.86 : 0.94);
 
       const forward = norm3(sub3(camTgt, camPos));
@@ -1755,8 +1758,8 @@
         drawCleanSphere3D(sx, sy, radPx, body);
 
         sCtx.font = body.isSun
-          ? `700 ${mobile ? 12 : 13.5}px ${getComputedStyle(document.body).fontFamily}`
-          : `700 ${mobile ? 11 : 12}px ${getComputedStyle(document.body).fontFamily}`;
+          ? `700 ${mobile ? 12 : 13.5}px ${cachedFontFamily}`
+          : `700 ${mobile ? 11 : 12}px ${cachedFontFamily}`;
         sCtx.textAlign = "center";
         sCtx.fillStyle = isHovered ? body.color : "rgba(15, 19, 26, 0.9)";
         const labelY = body.isSun ? sy + radPx + 16 : sy - radPx - 8;
@@ -1891,7 +1894,7 @@
       gCtx.fill();
 
       gCtx.fillStyle = "#0f131a";
-      gCtx.font = `700 13px ${getComputedStyle(document.body).fontFamily}`;
+      gCtx.font = `700 13px ${cachedFontFamily}`;
       gCtx.textAlign = "center";
       gCtx.fillText("Premi 'Avvia partita' e colpisci i bersagli", w * 0.5, h - 18);
     }
@@ -1955,11 +1958,11 @@
       gCtx.fillStyle = "rgba(255, 255, 255, 0.88)";
       gCtx.fillRect(0, 0, w, h);
       gCtx.fillStyle = "#0f131a";
-      gCtx.font = `800 16px ${getComputedStyle(document.body).fontFamily}`;
+      gCtx.font = `800 16px ${cachedFontFamily}`;
       gCtx.textAlign = "center";
       gCtx.fillText(`Tempo scaduto • Punti: ${gameScore}`, w * 0.5, h * 0.5 - 6);
       gCtx.fillStyle = "#555e70";
-      gCtx.font = `600 12px ${getComputedStyle(document.body).fontFamily}`;
+      gCtx.font = `600 12px ${cachedFontFamily}`;
       gCtx.fillText("Premi 'Avvia partita' per rigiocare", w * 0.5, h * 0.5 + 18);
     }
 
@@ -2127,10 +2130,12 @@
       requestAnimationFrame(animate);
     }
 
+    const revealSections = Array.from(document.querySelectorAll(".sec-reveal"));
+    const revealBgs = revealSections.map(sec => sec.querySelector(".media-bg"));
+
     function updateParallax() {
-      const els = Array.from(document.querySelectorAll(".sec-reveal"));
       const vh = window.innerHeight || 800;
-      els.forEach((sec, idx) => {
+      revealSections.forEach((sec, idx) => {
         const rect = sec.getBoundingClientRect();
         if (rect.top < vh * 0.98) {
           sec.classList.add("is-in");
@@ -2141,7 +2146,7 @@
         const py = (clamped * 14 * direction).toFixed(1);
         sec.style.setProperty("--parallax-y", `${py}px`);
 
-        const bg = sec.querySelector(".media-bg");
+        const bg = revealBgs[idx];
         if (bg) {
           const bgShift = (-clamped * 9).toFixed(1);
           bg.style.transform = `translate3d(0, ${bgShift}px, 0) scale(1.06)`;
