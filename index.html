@@ -2,11 +2,10 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>alemau.panoramica</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>alemau.panoramica — Sistema 3D &amp; Satellite</title>
   <style>
     :root {
-      /* Percorsi esatti dentro img/ (tutte le immagini fisse) */
       --img-palestra: url('img/imagine 1.png');
       --img-piscina: url('img/suca5.jpg');
       --img-cibo: url('img/imagine 6.jpg');
@@ -14,311 +13,507 @@
       --img-uni: url('img/a8.jpg');
 
       --bg: #ffffff;
-      --surface: #f5f5f7;
+      --surface: #f3f5f8;
+      --surface-alt: #e8ecf2;
       --card: #ffffff;
-      --text: #1d1d1f;
-      --muted: #6e6e73;
-      --line: #e5e5ea;
+      --ink: #0f131a;
+      --muted: #555e70;
+      --line: #dfe4ec;
+      --line-strong: #c2cad6;
 
-      --c-home: #0071e3;
-      --c-home-soft: #eef6ff;
+      --c-home: #0066ff;
+      --c-home-soft: rgba(0, 102, 255, 0.12);
 
-      --c-palestra: #e11d48;
-      --c-palestra-soft: #fff1f2;
+      --c-palestra: #ff2456;
+      --c-palestra-soft: rgba(255, 36, 86, 0.12);
 
-      --c-piscina: #0284c7;
-      --c-piscina-soft: #e0f2fe;
+      --c-piscina: #0099ff;
+      --c-piscina-soft: rgba(0, 153, 255, 0.12);
 
-      --c-cibo: #d97706;
-      --c-cibo-soft: #fef3c7;
+      --c-cibo: #ff8c00;
+      --c-cibo-soft: rgba(255, 140, 0, 0.13);
 
-      --c-lavoro: #059669;
-      --c-lavoro-soft: #d1fae5;
+      --c-lavoro: #10b94b;
+      --c-lavoro-soft: rgba(16, 185, 75, 0.12);
 
-      --c-uni: #7c3aed;
-      --c-uni-soft: #f3e8ff;
+      --c-uni: #8b2cf5;
+      --c-uni-soft: rgba(139, 44, 245, 0.12);
 
-      --radius: 20px;
+      --c-sat: #0ea5e9;
+
+      --radius: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     html {
       scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       line-height: 1.5;
       overflow-x: hidden;
+      min-height: 100dvh;
     }
 
-    /* Barra superiore omogenea allineata ai bordi del contenitore */
-    .apple-nav {
-      position: sticky;
-      top: 0;
-      z-index: 60;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    /* Orologio minimale analogico + giorno in cui si guarda in alto a destra */
+    .top-clock-stack {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 85;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
     }
 
-    .apple-nav-bar {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 11px 18px;
+    .top-analog-clock {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 14px rgba(15, 19, 26, 0.08);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .apple-nav-bar a {
-      text-decoration: none;
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 500;
-      opacity: 0.86;
-      white-space: nowrap;
-      transition: opacity 0.15s;
-    }
-
-    .apple-nav-bar a:hover {
-      opacity: 1;
-    }
-
-    .lens-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      background: var(--surface);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.15s;
     }
 
-    .lens-btn:hover {
-      background: #e5e5ea;
-    }
-
-    .search-drawer-bar {
-      display: none;
-      border-top: 1px solid rgba(0, 0, 0, 0.06);
-      background: rgba(255, 255, 255, 0.96);
-    }
-
-    .search-drawer-bar.open {
+    #analog-clock-canvas {
+      width: 32px;
+      height: 32px;
       display: block;
     }
 
-    .search-drawer-inner {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 9px 18px;
+    .top-day-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    /* Indice argomenti in alto */
+    .solar-zones-top {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
       display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      max-width: min(74vw, 680px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+    }
+
+    .solar-zones-top::-webkit-scrollbar {
+      display: none;
+    }
+
+    .solar-zone-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #000000;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      padding: 4px 5px;
+      opacity: 0.86;
+      transition: opacity 0.14s ease, color 0.14s ease;
+    }
+
+    .solar-zone-link:hover,
+    .solar-zone-link.is-active {
+      opacity: 1;
+      color: var(--z-color, #000000);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Prima schermata: Sistema Solare 3D */
+    .solar-hero {
+      position: relative;
+      width: 100%;
+      min-height: 90dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 6px 14px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(0, 102, 255, 0.05) 0%, rgba(255, 255, 255, 0) 68%),
+        var(--bg);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .solar-canvas-wrap {
+      position: relative;
+      width: min(1260px, 100vw);
+      height: min(860px, 82dvh);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #solar-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    /* Overlay flash pieno schermo del colore del pianeta dopo lo zoom */
+    .planet-color-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+
+    .planet-color-flash.active {
+      opacity: 1;
+    }
+
+    /* Modale satellite-gioco */
+    .sat-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      background: rgba(15, 19, 26, 0.4);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .sat-modal-backdrop.open {
+      display: flex;
+    }
+
+    .sat-modal {
+      width: min(460px, 100%);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-top: 4px solid var(--c-sat);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(15, 19, 26, 0.18);
+    }
+
+    .sat-modal-top {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .search-drawer-inner input {
-      flex: 1;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-      background: var(--surface);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.85rem;
-      color: var(--text);
-      outline: none;
+    .sat-modal-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--ink);
     }
 
-    .search-close {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-
-    .search-status {
+    .sat-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
       font-size: 0.76rem;
-      color: var(--c-home);
-      font-weight: 600;
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 0 18px 8px;
-      display: none;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 12px;
     }
 
-    /* Pulsante pop-up freccia verso l'alto in basso a destra */
-    .scroll-top-popup {
-      position: fixed;
-      right: 20px;
-      bottom: 22px;
-      z-index: 70;
-      width: 44px;
-      height: 44px;
+    .sat-hud b {
+      color: var(--ink);
+    }
+
+    #sat-game-canvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .sat-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sat-btn-primary {
+      border: none;
+      background: var(--c-sat);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(14px);
-      color: var(--text);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+    }
+
+    .sat-btn-ghost {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Pulsante casetta in basso a destra */
+    .home-scroll-fab {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 90;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(243, 245, 248, 0.94);
+      backdrop-filter: blur(10px);
+      color: var(--ink);
+      box-shadow: 0 8px 24px rgba(15, 19, 26, 0.1);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      opacity: 0;
-      transform: translateY(14px);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    .scroll-top-popup.visible {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
+    .home-scroll-fab:hover {
+      background: var(--c-home);
+      border-color: var(--c-home);
+      color: #ffffff;
+      transform: translateY(-2px);
     }
 
-    .scroll-top-popup:hover {
-      background: #f5f5f7;
-    }
-
-    /* Layout principale */
+    /* Sezioni scorrevoli una sotto l'altra */
     .page {
-      max-width: 1020px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 36px 18px 115px;
+      padding: 28px 16px 110px;
       display: flex;
       flex-direction: column;
       gap: 64px;
     }
 
     .sec {
-      scroll-margin-top: 72px;
+      scroll-margin-top: 56px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
-    .color-ribbon {
-      height: 6px;
+    .sec-reveal {
+      --parallax-y: 0px;
+      opacity: 0;
+      transform: translate3d(0, calc(24px + var(--parallax-y)), 0);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+
+    .sec-reveal.is-in {
+      opacity: 1;
+      transform: translate3d(0, var(--parallax-y), 0);
+    }
+
+    .topic-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, var(--topic-soft, var(--surface)) 0%, var(--surface) 70%);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--topic-color, var(--muted));
+    }
+
+    .topic-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topic-header h1,
+    .topic-header h2 {
+      font-size: clamp(1.4rem, 5.2vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .topic-rotator {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .topic-dot-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--topic-color, var(--ink));
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      padding: 4px 10px;
       border-radius: 999px;
-      width: 100%;
     }
 
-    /* Banner grande colorato con titolo grande e sottotitolo più piccolo che gira dentro */
+    .topic-dot-tag::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--topic-color, var(--muted));
+    }
+
     .media-strip {
       position: relative;
       border-radius: var(--radius);
       overflow: hidden;
-      min-height: 164px;
+      min-height: 128px;
       display: flex;
-      align-items: center;
-      padding: 24px;
-      color: #ffffff;
+      align-items: flex-end;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
     }
 
     .media-bg {
       position: absolute;
-      inset: 0;
+      inset: -12px;
       z-index: 0;
       background-size: cover;
       background-position: center;
+      transform: translate3d(0, 0, 0) scale(1.05);
+      will-change: transform;
     }
 
-    /* Sfumatura leggera sopra la foto così il testo resta sempre leggibile */
     .media-overlay {
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.18) 100%);
+      background: linear-gradient(180deg, rgba(15, 19, 26, 0.08) 0%, rgba(15, 19, 26, 0.74) 100%);
     }
 
-    .banner-stack {
+    .media-caption {
       position: relative;
       z-index: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .banner-stack h1,
-    .banner-stack h2 {
-      font-size: clamp(2rem, 4.8vw, 2.9rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.05;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
-    .banner-rotator {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.94);
-      letter-spacing: 0.01em;
-      min-height: 1.3em;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
-    }
-
-    /* Card su bianco con dettagli colorati */
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 14px;
     }
 
     .apple-card {
       background: var(--card);
       border: 1px solid var(--line);
+      border-top: 3px solid var(--topic-color, var(--line-strong));
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--line);
     }
 
     .card-top h3 {
-      font-size: 1.12rem;
+      font-size: 1.02rem;
       font-weight: 700;
       letter-spacing: -0.015em;
     }
 
     .chip {
+      font-family: var(--font-mono);
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      border: 1px solid var(--line);
+      background: var(--topic-soft, var(--surface));
+      color: var(--topic-color, var(--ink));
     }
 
     .step-rows {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .step-rows li {
@@ -328,38 +523,113 @@
       gap: 12px;
       padding: 10px 12px;
       border-radius: 12px;
-      font-size: 0.92rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
     }
 
     .step-rows li span:last-child {
       font-weight: 600;
+      color: var(--muted);
       text-align: right;
     }
 
-    /* Scorrimento orizzontale */
+    .pano-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pano-btn-group {
+      display: inline-flex;
+      gap: 8px;
+    }
+
+    .pano-nav-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pano-hint {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .pano-stage {
+      position: relative;
+      height: 360px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .pano-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(490px, 88vw);
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-top: 4px solid var(--c-home);
+      border-radius: 18px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform-origin: center center;
+      will-change: transform, opacity, filter;
+    }
+
+    .pano-card-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .pano-card-body {
+      font-size: 0.88rem;
+      line-height: 1.48;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
     .h-track {
       display: flex;
-      gap: 14px;
+      gap: 10px;
       overflow-x: auto;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
     }
 
     .snap-card {
-      min-width: min(290px, 84vw);
+      min-width: 162px;
       flex: 0 0 auto;
       scroll-snap-align: start;
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 18px;
+      border-radius: 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
     }
 
-    /* Piscina 5 livelli */
     .lvl-row {
       display: flex;
       flex-wrap: wrap;
@@ -367,12 +637,12 @@
     }
 
     .lvl-pill {
-      border: 1px solid #7dd3fc;
-      background: var(--c-piscina-soft);
-      color: var(--text);
-      font-size: 0.82rem;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       cursor: pointer;
     }
@@ -383,182 +653,250 @@
       border-color: var(--c-piscina);
     }
 
-    /* Cibo */
+    .cibo-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cibo-filter-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .cibo-filter-btn.active {
+      background: var(--c-cibo);
+      color: #ffffff;
+      border-color: var(--c-cibo);
+    }
+
     .refresh-circle {
       width: 34px;
       height: 34px;
       border-radius: 999px;
-      border: 1px solid #f59e0b;
+      border: 1px solid var(--line-strong);
       background: var(--c-cibo-soft);
-      color: var(--text);
+      color: var(--c-cibo);
       font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.25s ease;
-    }
-
-    .refresh-circle:hover {
-      transform: rotate(180deg);
     }
 
     .meals-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
     }
 
     .meal-tile {
-      background: #ffffff;
-      border: 1px solid #fde68a;
-      border-top: 4px solid var(--c-cibo);
-      border-radius: 16px;
-      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--c-cibo);
+      border-radius: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
     }
 
     .meal-tile strong {
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       margin-bottom: 2px;
+      color: var(--ink);
     }
 
     .meal-tile span {
       color: var(--muted);
     }
 
-    /* Università + Link + Gemini in basso */
+    .meal-tile .ritual-highlight {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
     .uni-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 12px;
     }
 
     .uni-box {
-      background: #ffffff;
+      background: var(--card);
       border: 1px solid var(--line);
       border-left: 4px solid var(--c-uni);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .uni-box small {
-      font-size: 0.73rem;
-      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
       text-transform: uppercase;
       color: var(--c-uni);
     }
 
     .uni-box h3 {
-      font-size: 1rem;
+      font-size: 0.94rem;
       font-weight: 700;
     }
 
     .uni-box p {
-      font-size: 0.87rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
     .uni-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     .uni-links a {
       text-decoration: none;
-      color: var(--text);
-      font-size: 0.84rem;
+      color: var(--ink);
+      font-size: 0.8rem;
       font-weight: 600;
-      background: var(--c-uni-soft);
-      border: 1px solid #ddd6fe;
-      padding: 9px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      padding: 8px 13px;
       border-radius: 999px;
     }
 
-    .gemini-dock {
-      background: #ffffff;
-      border: 1px solid #86efac;
-      border-top: 4px solid #16a34a;
-      border-radius: var(--radius);
-      padding: 18px;
+    .uni-progress-wrap {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .gemini-head {
+    .uni-progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .uni-progress-fill {
+      height: 100%;
+      width: 21.74%;
+      background: var(--c-uni);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .uni-progress-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .uni-step-btns {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .uni-step-btns button {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .notes-dock {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--c-lavoro);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
       font-weight: 700;
     }
 
-    .gemini-dots {
+    .notes-dots {
       display: inline-flex;
       gap: 5px;
       margin-left: 6px;
     }
 
-    .gemini-dots i {
+    .notes-dots i {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       display: inline-block;
     }
 
-    .gemini-bar {
+    .notes-bar {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .gemini-bar input {
-      flex: 1 1 240px;
-      padding: 11px 15px;
+    .notes-bar input {
+      flex: 1 1 220px;
+      padding: 10px 14px;
       border-radius: 999px;
-      border: 1px solid #86efac;
-      background: #f0fdf4;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
       font-size: 0.9rem;
-      color: var(--text);
+      color: var(--ink);
       outline: none;
     }
 
-    .gemini-bar input:focus {
-      background: #ffffff;
-      border-color: #16a34a;
-    }
-
-    .gemini-bar button {
-      padding: 11px 18px;
+    .notes-bar button {
+      padding: 10px 18px;
       border-radius: 999px;
       border: none;
-      background: linear-gradient(90deg, #16a34a, #0284c7, #7c3aed);
+      background: var(--c-lavoro);
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
     }
 
-    .gemini-list {
+    .notes-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .gemini-item {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+    .notes-item {
+      background: var(--bg);
+      border: 1px solid var(--line);
       border-radius: 12px;
       padding: 9px 13px;
       font-size: 0.86rem;
@@ -568,46 +906,61 @@
       gap: 10px;
     }
 
-    .gemini-item button {
+    .notes-item .del-note {
       border: none;
       background: transparent;
       color: var(--muted);
       font-weight: 700;
       cursor: pointer;
+      padding: 4px 8px;
     }
 
-    /* Temi colore dedicati per sezione */
-    .t-home .color-ribbon { background: linear-gradient(90deg, #0071e3, #38bdf8); }
-    .t-home .media-strip { background: linear-gradient(120deg, #0071e3, #0284c7); }
-
-    .t-palestra .color-ribbon { background: linear-gradient(90deg, #e11d48, #fb7185); }
-    .t-palestra .media-strip { background: linear-gradient(120deg, #be123c, #e11d48); }
-    .t-palestra .chip { background: var(--c-palestra-soft); color: #be123c; }
-    .t-palestra .step-rows li { background: #fff1f2; }
-
-    .t-piscina .color-ribbon { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-    .t-piscina .media-strip { background: linear-gradient(120deg, #0369a1, #0ea5e9); }
-    .t-piscina .chip { background: var(--c-piscina-soft); color: #0369a1; }
-
-    .t-cibo .color-ribbon { background: linear-gradient(90deg, #d97706, #fbbf24); }
-    .t-cibo .media-strip { background: linear-gradient(120deg, #b45309, #f59e0b); }
-    .t-cibo .chip { background: var(--c-cibo-soft); color: #b45309; }
-
-    .t-lavoro .color-ribbon { background: linear-gradient(90deg, #059669, #34d399); }
-    .t-lavoro .media-strip { background: linear-gradient(120deg, #047857, #10b981); }
-    .t-lavoro .chip { background: var(--c-lavoro-soft); color: #047857; }
-
-    .t-uni .color-ribbon { background: linear-gradient(90deg, #7c3aed, #a855f7); }
-    .t-uni .media-strip { background: linear-gradient(120deg, #6d28d9, #8b5cf6); }
-    .t-uni .chip { background: var(--c-uni-soft); color: #6d28d9; }
+    .t-home { --topic-color: var(--c-home); --topic-soft: var(--c-home-soft); }
+    .t-palestra { --topic-color: var(--c-palestra); --topic-soft: var(--c-palestra-soft); }
+    .t-piscina { --topic-color: var(--c-piscina); --topic-soft: var(--c-piscina-soft); }
+    .t-cibo { --topic-color: var(--c-cibo); --topic-soft: var(--c-cibo-soft); }
+    .t-lavoro { --topic-color: var(--c-lavoro); --topic-soft: var(--c-lavoro-soft); }
+    .t-uni { --topic-color: var(--c-uni); --topic-soft: var(--c-uni-soft); }
 
     @media (max-width: 640px) {
-      .apple-nav-bar {
-        gap: 6px;
-        padding: 10px 12px;
+      .top-analog-clock {
+        width: 34px;
+        height: 34px;
       }
-      .apple-nav-bar a {
-        font-size: 0.72rem;
+      #analog-clock-canvas {
+        width: 30px;
+        height: 30px;
+      }
+      .top-day-label {
+        font-size: 0.58rem;
+        padding: 1px 5px;
+      }
+      .solar-zones-top {
+        max-width: calc(100vw - 88px);
+        gap: 8px;
+        padding: 5px 10px;
+      }
+      .solar-zone-link {
+        font-size: 0.68rem;
+        padding: 4px 3px;
+      }
+      .solar-hero {
+        min-height: 82dvh;
+        padding: 44px 2px 10px;
+      }
+      .solar-canvas-wrap {
+        height: 76dvh;
+      }
+      .page {
+        padding: 22px 12px 96px;
+        gap: 48px;
+      }
+      .pano-stage {
+        height: 350px;
+      }
+      .pano-card {
+        width: min(350px, 90vw);
+        padding: 16px 18px;
       }
       .step-rows li {
         flex-direction: column;
@@ -622,65 +975,94 @@
 </head>
 <body>
 
-  <!-- Barra superiore omogenea con lente d'ingrandimento a scomparsa -->
-  <nav class="apple-nav">
-    <div class="apple-nav-bar">
-      <a href="#panoramica">Panoramica</a>
-      <a href="#lavoro">Settimana</a>
-      <a href="#palestra">Palestra</a>
-      <a href="#piscina">Piscina</a>
-      <a href="#cibo">Cibo</a>
-      <a href="#lavoro">Lavoro</a>
-      <a href="#universita">Università</a>
-      <button class="lens-btn" id="lens-toggle" type="button" aria-label="Apri ricerca" title="Cerca">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-      </button>
+  <!-- Orologio minimale analogico + giorno in cui si guarda in alto a destra -->
+  <div class="top-clock-stack" aria-hidden="true">
+    <div class="top-analog-clock" title="Ora attuale">
+      <canvas id="analog-clock-canvas" width="64" height="64"></canvas>
     </div>
+    <span class="top-day-label" id="top-day-label"></span>
+  </div>
 
-    <div class="search-drawer-bar" id="search-drawer">
-      <div class="search-drawer-inner">
-        <input id="top-search" type="search" placeholder="Cerca nelle sezioni..." aria-label="Cerca nelle sezioni" />
-        <button class="search-close" id="search-close" type="button">Chiudi</button>
+  <header class="solar-zones-top" id="solar-zones-top" aria-label="Argomenti">
+    <button type="button" class="solar-zone-link" style="--z-color:#0066ff;" data-target="panoramica">Panoramica</button>
+    <button type="button" class="solar-zone-link" style="--z-color:#ff2456;" data-target="palestra">Palestra</button>
+    <button type="button" class="solar-zone-link" style="--z-color:#0099ff;" data-target="piscina">Piscina</button>
+    <button type="button" class="solar-zone-link" style="--z-color:#ff8c00;" data-target="cibo">Cibo</button>
+    <button type="button" class="solar-zone-link" style="--z-color:#10b94b;" data-target="lavoro">Lavoro</button>
+    <button type="button" class="solar-zone-link" style="--z-color:#8b2cf5;" data-target="universita">Università</button>
+  </header>
+
+  <section class="solar-hero" id="solar-hero" aria-label="Sistema solare 3D">
+    <div class="solar-canvas-wrap">
+      <canvas id="solar-canvas"></canvas>
+    </div>
+  </section>
+
+  <!-- Flash pieno schermo del colore del pianeta subito dopo lo zoom -->
+  <div class="planet-color-flash" id="planet-color-flash" aria-hidden="true"></div>
+
+  <!-- Gioco semplice legato al satellite -->
+  <div class="sat-modal-backdrop" id="sat-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sat-modal-title">
+    <div class="sat-modal">
+      <div class="sat-modal-top">
+        <span class="sat-modal-title" id="sat-modal-title">Satellite • Orbita &amp; Bersaglio</span>
+        <button type="button" class="sat-btn-ghost" id="sat-close-btn">Chiudi</button>
       </div>
-      <div class="search-status" id="search-status"></div>
+      <div class="sat-hud">
+        <span>Punti: <b id="sat-score">0</b></span>
+        <span>Record: <b id="sat-best">0</b></span>
+        <span>Tempo: <b id="sat-time">20s</b></span>
+      </div>
+      <canvas id="sat-game-canvas" width="420" height="240"></canvas>
+      <div class="sat-actions">
+        <button type="button" class="sat-btn-primary" id="sat-start-btn">Avvia partita</button>
+        <span style="font-size:0.75rem; color:var(--muted);">Tocca o clicca i bersagli in movimento</span>
+      </div>
     </div>
-  </nav>
+  </div>
 
-  <!-- Pulsante pop-up freccia verso l'alto in basso a destra -->
-  <button class="scroll-top-popup" id="scroll-top-btn" type="button" aria-label="Torna in alto" title="Torna in alto">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="18 15 12 9 6 15"></polyline>
+  <button class="home-scroll-fab" id="home-scroll-fab" type="button" aria-label="Torna in cima" title="Torna in cima">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10.5L12 3l9 7.5"></path>
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
     </svg>
   </button>
 
-  <main class="page">
+  <main class="page" id="page-container">
 
-    <!-- PANORAMICA (nessuna foto) -->
-    <section class="sec t-home" id="panoramica" data-search="panoramica alemau.panoramica 3 dicembre lavoro piscina palestra universita">
-      <div class="color-ribbon"></div>
-      <div class="media-strip">
-        <div class="media-overlay"></div>
-        <div class="banner-stack">
+    <section class="sec sec-reveal t-home" id="panoramica" data-search="panoramica alemau.panoramica 3 dicembre lavoro piscina palestra universita">
+      <div class="topic-header">
+        <div class="topic-title-wrap">
           <h1>Panoramica</h1>
-          <div class="banner-rotator" data-rotator="3 dicembre|Vista giornaliera">3 dicembre</div>
+          <span class="topic-rotator" id="panoramica-rotator">3 dicembre // Vista giornaliera</span>
         </div>
+        <span class="topic-dot-tag">Agenda</span>
       </div>
-      <div class="h-track" id="panoramica-track"></div>
+
+      <div class="pano-controls">
+        <div class="pano-btn-group">
+          <button type="button" class="pano-nav-btn" id="pano-prev">← Giorno precedente</button>
+          <button type="button" class="pano-nav-btn" id="pano-next">Giorno successivo →</button>
+        </div>
+        <span class="pano-hint" id="pano-hint">Trascina o tocca i lati</span>
+      </div>
+
+      <div class="pano-stage" id="panoramica-track" aria-label="Giorni in scorrimento continuo"></div>
     </section>
 
-    <!-- PALESTRA (imagine 1.png fissa) -->
-    <section class="sec t-palestra" id="palestra" data-search="palestra giorno a giorno b bastone spalle petto chest press schiena gambe addominali">
-      <div class="color-ribbon"></div>
+    <section class="sec sec-reveal t-palestra" id="palestra" data-search="palestra giorno a giorno b bastone spalle petto chest press schiena gambe addominali">
+      <div class="topic-header">
+        <div class="topic-title-wrap">
+          <h2>Palestra</h2>
+          <span class="topic-rotator" id="palestra-rotator">Giorno A // Carichi leggeri</span>
+        </div>
+        <span class="topic-dot-tag">Allenamento</span>
+      </div>
+
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-palestra);"></div>
         <div class="media-overlay"></div>
-        <div class="banner-stack">
-          <h2>Palestra</h2>
-          <div class="banner-rotator" id="palestra-rotator">Giorno A</div>
-        </div>
+        <div class="media-caption">Scheda A / B • Carichi leggeri &amp; mobilità</div>
       </div>
 
       <div class="grid-2">
@@ -690,7 +1072,7 @@
             <span class="chip">Carichi leggeri</span>
           </div>
           <ul class="step-rows">
-            <li><span>Spalle • Bastone per le spalle</span><span>Mobilità & attivazione</span></li>
+            <li><span>Spalle • Bastone per le spalle</span><span>Mobilità &amp; attivazione</span></li>
             <li><span>Petto • Chest press (gomiti ~45°)</span><span>Carico leggero</span></li>
             <li><span>Schiena • Upper back + trazioni supine/neutre</span><span>Controllo scapolare</span></li>
             <li><span>Gambe • Leg press + leg curl</span><span>Carico leggero</span></li>
@@ -704,7 +1086,7 @@
             <span class="chip">Carichi leggeri</span>
           </div>
           <ul class="step-rows">
-            <li><span>Spalle • Bastone per le spalle</span><span>Mobilità & attivazione</span></li>
+            <li><span>Spalle • Bastone per le spalle</span><span>Mobilità &amp; attivazione</span></li>
             <li><span>Petto • Chest press</span><span>Carico leggero</span></li>
             <li><span>Schiena • Pull down + upper back / trazioni prone</span><span>Controllo scapolare</span></li>
             <li><span>Gambe • Leg press station + leg extension</span><span>Carico leggero</span></li>
@@ -714,16 +1096,19 @@
       </div>
     </section>
 
-    <!-- PISCINA (suca5.jpg fissa) -->
-    <section class="sec t-piscina" id="piscina" data-search="piscina livelli 1 ora stile libero dorso rana delfino spalle">
-      <div class="color-ribbon"></div>
+    <section class="sec sec-reveal t-piscina" id="piscina" data-search="piscina livelli 1 ora stile libero dorso rana delfino spalle">
+      <div class="topic-header">
+        <div class="topic-title-wrap">
+          <h2>Piscina</h2>
+          <span class="topic-rotator">5 livelli (~1 ora) // Stile libero • Dorso • Rana • Delfino</span>
+        </div>
+        <span class="topic-dot-tag">Vasca</span>
+      </div>
+
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-piscina);"></div>
         <div class="media-overlay"></div>
-        <div class="banner-stack">
-          <h2>Piscina</h2>
-          <div class="banner-rotator" data-rotator="5 livelli (~1 ora)|Stile libero • Dorso • Rana • Delfino">5 livelli (~1 ora)</div>
-        </div>
+        <div class="media-caption">Progressione 5 livelli • ~60 minuti</div>
       </div>
 
       <div class="apple-card">
@@ -738,56 +1123,68 @@
           <button class="lvl-pill" data-lvl="4">Livello 4</button>
           <button class="lvl-pill" data-lvl="5">Livello 5</button>
         </div>
-        <div id="pool-output" style="display:flex; flex-direction:column; gap:6px; font-size:0.92rem; color:var(--muted);"></div>
+        <div id="pool-output" style="display:flex; flex-direction:column; gap:6px; font-size:0.9rem; color:var(--muted);"></div>
       </div>
     </section>
 
-    <!-- CIBO (imagine 6.jpg fissa) -->
-    <section class="sec t-cibo" id="cibo" data-search="cibo yogurt camomilla pranzo merenda cena settimana">
-      <div class="color-ribbon"></div>
+    <section class="sec sec-reveal t-cibo" id="cibo" data-search="cibo yogurt camomilla pranzo merenda cena settimana">
+      <div class="topic-header">
+        <div class="topic-title-wrap">
+          <h2>Cibo</h2>
+          <span class="topic-rotator">Mattina: Yogurt // Sera: Camomilla</span>
+        </div>
+        <span class="topic-dot-tag">Alimentazione</span>
+      </div>
+
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-cibo);"></div>
         <div class="media-overlay"></div>
-        <div class="banner-stack">
-          <h2>Cibo</h2>
-          <div class="banner-rotator" data-rotator="Mattina: Yogurt|Sera: Camomilla">Mattina: Yogurt</div>
-        </div>
+        <div class="media-caption">Rotazione settimanale pasti • Yogurt &amp; Camomilla</div>
       </div>
 
       <div class="apple-card">
         <div class="card-top">
           <h3 id="cibo-title">Rotazione Settimanale #1</h3>
-          <button class="refresh-circle" id="cibo-refresh" title="Rigenera settimana" aria-label="Rigenera settimana">↻</button>
+          <div class="cibo-actions">
+            <button type="button" class="cibo-filter-btn active" id="cibo-ritual-btn" title="Evidenzia routine mattina/sera">Routine Yogurt &amp; Camomilla</button>
+            <button class="refresh-circle" id="cibo-refresh" title="Rigenera settimana" aria-label="Rigenera settimana">↻</button>
+          </div>
         </div>
         <div class="meals-grid" id="cibo-grid"></div>
       </div>
     </section>
 
-    <!-- LAVORO (a7.jpg fissa) -->
-    <section class="sec t-lavoro" id="lavoro" data-search="lavoro turni dicembre 17/21 10/14 11:30/15:30 libero">
-      <div class="color-ribbon"></div>
+    <section class="sec sec-reveal t-lavoro" id="lavoro" data-search="lavoro turni dicembre 17/21 10/14 11:30/15:30 libero">
+      <div class="topic-header">
+        <div class="topic-title-wrap">
+          <h2>Lavoro</h2>
+          <span class="topic-rotator">Turni &amp; date // Calendario scorrevole</span>
+        </div>
+        <span class="topic-dot-tag">Turni</span>
+      </div>
+
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-lavoro);"></div>
         <div class="media-overlay"></div>
-        <div class="banner-stack">
-          <h2>Lavoro</h2>
-          <div class="banner-rotator" data-rotator="Turni & date|Calendario scorrevole">Turni & date</div>
-        </div>
+        <div class="media-caption">Calendario turni &amp; giorni liberi</div>
       </div>
 
       <div class="h-track" id="lavoro-track"></div>
     </section>
 
-    <!-- UNIVERSITÀ (a8.jpg fissa + Link utili + Barra Gemini in basso) -->
-    <section class="sec t-uni" id="universita" data-search="universita unict economia aziendale management brand management retail risorse umane diritto tributario">
-      <div class="color-ribbon"></div>
+    <section class="sec sec-reveal t-uni" id="universita" data-search="universita unict economia aziendale management brand management retail risorse umane diritto tributario obiettivi esami">
+      <div class="topic-header">
+        <div class="topic-title-wrap">
+          <h2>Università</h2>
+          <span class="topic-rotator">Economia Aziendale — Management // Università di Catania</span>
+        </div>
+        <span class="topic-dot-tag">UniCT</span>
+      </div>
+
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-uni);"></div>
         <div class="media-overlay"></div>
-        <div class="banner-stack">
-          <h2>Università</h2>
-          <div class="banner-rotator" data-rotator="Economia Aziendale — Management|Università di Catania">Economia Aziendale — Management</div>
-        </div>
+        <div class="media-caption">Orari lezioni, portale UniCT, obiettivi &amp; note</div>
       </div>
 
       <div class="uni-grid">
@@ -798,13 +1195,13 @@
         </div>
         <div class="uni-box">
           <small>Martedì</small>
-          <h3>14:30–16:30 • Brand Management & Retail Management</h3>
+          <h3>14:30–16:30 • Brand Management &amp; Retail Management</h3>
           <p>16:30–18:30: Management delle Risorse Umane</p>
         </div>
         <div class="uni-box">
           <small>Mercoledì</small>
           <h3>12:00–14:00 • Diritto Tributario (Aula 4 + Teams)</h3>
-          <p>14:30–16:30: Retail Management (Aula AMPS) & Brand Management • 16:30–18:30: Management delle Risorse Umane</p>
+          <p>14:30–16:30: Retail Management (Aula AMPS) &amp; Brand Management • 16:30–18:30: Management delle Risorse Umane</p>
         </div>
         <div class="uni-box">
           <small>Giovedì</small>
@@ -816,41 +1213,119 @@
       <div class="apple-card">
         <div class="card-top">
           <h3>Link Utili UniCT</h3>
-          <span class="chip">Portale & Docenti</span>
+          <span class="chip">Portale &amp; Docenti</span>
         </div>
         <div class="uni-links">
           <a href="https://www.unict.it/it/didattica/lauree-triennali/economia-aziendale" target="_blank" rel="noopener noreferrer">Economia Aziendale — Management (UniCT) →</a>
-          <a href="https://www.dei.unict.it/" target="_blank" rel="noopener noreferrer">Docenti & Dipartimento (DEI UniCT) →</a>
-          <a href="https://www.dei.unict.it/didattica/corsi-di-studio" target="_blank" rel="noopener noreferrer">Materie & Piani di Studio UniCT →</a>
+          <a href="https://www.dei.unict.it/" target="_blank" rel="noopener noreferrer">Docenti &amp; Dipartimento (DEI UniCT) →</a>
+          <a href="https://www.dei.unict.it/didattica/corsi-di-studio" target="_blank" rel="noopener noreferrer">Materie &amp; Piani di Studio UniCT →</a>
           <a href="https://www.unict.it/" target="_blank" rel="noopener noreferrer">Portale Università di Catania →</a>
         </div>
       </div>
 
-      <!-- Barra Gemini in basso -->
-      <div class="gemini-dock" id="gemini-bottom">
-        <div class="gemini-head">
+      <div class="apple-card" id="uni-goals">
+        <div class="card-top">
+          <h3>Obiettivi Universitari</h3>
+          <span class="chip" id="uni-goal-chip">5 / 23 • 22%</span>
+        </div>
+        <div class="uni-progress-wrap">
+          <div class="uni-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="23" aria-valuenow="5" id="uni-goal-track">
+            <div class="uni-progress-fill" id="uni-goal-fill"></div>
+          </div>
+          <div class="uni-progress-footer">
+            <span id="uni-goal-text">Completati 5 esami/obiettivi su 23 (mancano 18)</span>
+            <div class="uni-step-btns">
+              <button type="button" id="uni-goal-dec" title="Rimuovi 1">−</button>
+              <button type="button" id="uni-goal-inc" title="Aggiungi 1">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-dock" id="notes-bottom">
+        <div class="notes-head">
           <span>
-            Gemini
-            <span class="gemini-dots" aria-hidden="true">
-              <i style="background:#2563eb;"></i>
-              <i style="background:#7c3aed;"></i>
-              <i style="background:#ec4899;"></i>
-              <i style="background:#16a34a;"></i>
+            Note
+            <span class="notes-dots" aria-hidden="true">
+              <i style="background:#0066ff;"></i>
+              <i style="background:#8b2cf5;"></i>
+              <i style="background:#ff2456;"></i>
+              <i style="background:#10b94b;"></i>
             </span>
           </span>
-          <span style="font-size:0.78rem; color:var(--muted);">Aggiornamento rapido in basso</span>
+          <span style="font-size:0.78rem; color:var(--muted);">Appunti rapidi salvati nel browser</span>
         </div>
-        <form class="gemini-bar" id="gemini-form">
-          <input id="gemini-input" type="text" placeholder="Scrivi qui cosa vuoi annotare o aggiornare..." required />
-          <button type="submit">Invia</button>
+        <form class="notes-bar" id="notes-form">
+          <input id="notes-input" type="text" placeholder="Scrivi qui cosa vuoi annotare o aggiornare..." required />
+          <button type="submit">Salva</button>
         </form>
-        <div class="gemini-list" id="gemini-list"></div>
+        <div class="notes-list" id="notes-list"></div>
       </div>
     </section>
 
   </main>
 
   <script>
+    /* Orologio minimale analogico in alto a destra + giorno corrente */
+    const clockCanvas = document.getElementById("analog-clock-canvas");
+    const cCtx = clockCanvas.getContext("2d");
+    const topDayLabel = document.getElementById("top-day-label");
+
+    function updateDayLabel() {
+      const now = new Date();
+      const giorniSettimana = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+      const mesi = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+      topDayLabel.textContent = `${now.getDate()} ${mesi[now.getMonth()]} • ${giorniSettimana[now.getDay()]}`;
+    }
+    updateDayLabel();
+    setInterval(updateDayLabel, 30000);
+
+    function drawAnalogClock() {
+      const w = clockCanvas.width;
+      const h = clockCanvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const r = w * 0.42;
+
+      const now = new Date();
+      const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+      const min = now.getMinutes() + sec / 60;
+      const hr = (now.getHours() % 12) + min / 60;
+
+      cCtx.clearRect(0, 0, w, h);
+
+      cCtx.beginPath();
+      cCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      cCtx.strokeStyle = "#0f131a";
+      cCtx.lineWidth = 2;
+      cCtx.stroke();
+
+      function drawHand(angleRad, lengthFrac, widthPx, color) {
+        cCtx.beginPath();
+        cCtx.moveTo(cx, cy);
+        cCtx.lineTo(
+          cx + Math.sin(angleRad) * r * lengthFrac,
+          cy - Math.cos(angleRad) * r * lengthFrac
+        );
+        cCtx.strokeStyle = color;
+        cCtx.lineWidth = widthPx;
+        cCtx.lineCap = "round";
+        cCtx.stroke();
+      }
+
+      drawHand((hr / 12) * Math.PI * 2, 0.52, 2.4, "#0f131a");
+      drawHand((min / 60) * Math.PI * 2, 0.74, 1.9, "#0f131a");
+      drawHand((sec / 60) * Math.PI * 2, 0.82, 1.2, "#0066ff");
+
+      cCtx.beginPath();
+      cCtx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+      cCtx.fillStyle = "#0f131a";
+      cCtx.fill();
+
+      requestAnimationFrame(drawAnalogClock);
+    }
+    requestAnimationFrame(drawAnalogClock);
+
     const GIORNI = [
       { giorno: "1 dicembre", wd: "Martedì", lavoro: "Da definire", piscina: "1h livello base", palestra: "Giorno B", uni: "14:30–16:30 Brand/Retail • 16:30–18:30 Risorse Umane" },
       { giorno: "2 dicembre", wd: "Mercoledì", lavoro: "Da definire", piscina: "1h sciolto", palestra: "Recupero / mobilità", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
@@ -867,31 +1342,870 @@
       { giorno: "13 dicembre", wd: "Domenica", lavoro: "11:30 – 15:30", piscina: "1h sera / recupero", palestra: "Mobilità leggera", uni: "Pianificazione" }
     ];
 
+    const homeScrollFab = document.getElementById("home-scroll-fab");
+    const topZoneBtns = Array.from(document.querySelectorAll(".solar-zone-link"));
+    const colorFlashEl = document.getElementById("planet-color-flash");
+
+    let hoveredId = null;
+
+    function scrollToSectionOnPage(targetId) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      el.classList.add("is-in");
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      topZoneBtns.forEach(b => b.classList.toggle("is-active", b.dataset.target === targetId));
+    }
+
+    function triggerColorFlashThenScroll(targetId, hexColor) {
+      colorFlashEl.style.background = hexColor;
+      colorFlashEl.classList.add("active");
+      scrollToSectionOnPage(targetId);
+      setTimeout(() => {
+        colorFlashEl.classList.remove("active");
+      }, 150);
+    }
+
+    homeScrollFab.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    topZoneBtns.forEach(btn => {
+      btn.addEventListener("mouseenter", () => { hoveredId = btn.dataset.target; });
+      btn.addEventListener("mouseleave", () => { if (hoveredId === btn.dataset.target) hoveredId = null; });
+      btn.addEventListener("click", () => startPlanetZoomThenScroll(btn.dataset.target));
+    });
+
+    /* Sistema Solare 3D */
+    const solarCanvas = document.getElementById("solar-canvas");
+    const sCtx = solarCanvas.getContext("2d", { alpha: true });
+
+    const BODIES = [
+      { id: "panoramica", label: "Panoramica", orbitR: 0, speed: 0, angle: 0, yOffset: 0, radius3D: 1.48, color: "#0066ff", dark: "#002d7a", light: "#7ab2ff", isSun: true },
+      { id: "palestra",   label: "Palestra",   orbitR: 5.0, speed: 0.00062, angle: 0.5, yOffset: 0.35, radius3D: 0.62, color: "#ff2456", dark: "#7a0823", light: "#ff8da8", moon: { r: 1.15, speed: 0.0032, angle: 0.2, rad3D: 0.22 } },
+      { id: "piscina",    label: "Piscina",    orbitR: 7.1, speed: -0.00045, angle: 2.0, yOffset: -0.25, radius3D: 0.62, color: "#0099ff", dark: "#004073", light: "#80ccff" },
+      { id: "cibo",       label: "Cibo",       orbitR: 9.2, speed: 0.00033, angle: 3.6, yOffset: 0.45, radius3D: 0.68, color: "#ff8c00", dark: "#753d00", light: "#ffc570", ring: true },
+      { id: "lavoro",     label: "Lavoro",     orbitR: 11.3, speed: -0.00024, angle: 4.9, yOffset: -0.35, radius3D: 0.68, color: "#10b94b", dark: "#065220", light: "#7bf0a4" },
+      { id: "universita", label: "Università", orbitR: 13.4, speed: 0.00018, angle: 1.3, yOffset: 0.25, radius3D: 0.74, color: "#8b2cf5", dark: "#3a0b75", light: "#c996ff", moon: { r: 1.3, speed: -0.0026, angle: 1.7, rad3D: 0.24 } }
+    ];
+
+    const SATELLITE_GAME = {
+      id: "satellite-game",
+      label: "Satellite • Gioco",
+      pos: { x: -8.5, y: 1.4, z: 6.2 },
+      vel: { x: 0.0036, y: 0.0006, z: -0.0031 },
+      steerPhase: 0.4,
+      radius3D: 0.52,
+      color: "#0ea5e9",
+      dark: "#064463",
+      light: "#7dd3fc"
+    };
+
+    const DEFAULT_CAM_POS = { x: 0, y: 9.5, z: 24 };
+    const DEFAULT_CAM_TGT = { x: 0, y: -2.4, z: 0 };
+
+    let camPos = { ...DEFAULT_CAM_POS };
+    let camTgt = { ...DEFAULT_CAM_TGT };
+    let zoomAnim = null;
+
+    let cssW = 1000;
+    let cssH = 800;
+    let dpr = Math.min(window.devicePixelRatio || 1, 4);
+    let lastTs = performance.now();
+    let hitTargets = [];
+
+    function isMobileViewport() {
+      return window.innerWidth <= 640;
+    }
+
+    function sub3(a, b) {
+      return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
+    }
+
+    function dot3(a, b) {
+      return a.x * b.x + a.y * b.y + a.z * b.z;
+    }
+
+    function cross3(a, b) {
+      return {
+        x: a.y * b.z - a.z * b.y,
+        y: a.z * b.x - a.x * b.z,
+        z: a.x * b.y - a.y * b.x
+      };
+    }
+
+    function norm3(v) {
+      const len = Math.hypot(v.x, v.y, v.z) || 1;
+      return { x: v.x / len, y: v.y / len, z: v.z / len };
+    }
+
+    function getBodyWorldPos(b) {
+      if (b.isSun) return { x: 0, y: 0, z: 0 };
+      const mobileScale = isMobileViewport() ? 0.78 : 1;
+      return {
+        x: Math.cos(b.angle) * b.orbitR * mobileScale,
+        y: b.yOffset,
+        z: Math.sin(b.angle) * b.orbitR * mobileScale
+      };
+    }
+
+    function updateFreeSatellite(dt) {
+      SATELLITE_GAME.steerPhase += dt * 0.0014;
+      const p = SATELLITE_GAME.pos;
+      const v = SATELLITE_GAME.vel;
+
+      const ax = Math.cos(SATELLITE_GAME.steerPhase * 1.13) * 0.0000018 - p.x * 0.00000035;
+      const ay = Math.sin(SATELLITE_GAME.steerPhase * 0.79) * 0.0000007 - p.y * 0.00000045;
+      const az = Math.sin(SATELLITE_GAME.steerPhase * 0.97) * 0.0000018 - p.z * 0.00000035;
+
+      v.x += ax * dt;
+      v.y += ay * dt;
+      v.z += az * dt;
+
+      const maxR = isMobileViewport() ? 10.5 : 14.5;
+      const rDist = Math.hypot(p.x, p.z);
+      if (rDist > maxR) {
+        v.x -= (p.x / rDist) * 0.000004 * dt;
+        v.z -= (p.z / rDist) * 0.000004 * dt;
+      }
+
+      const speed = Math.hypot(v.x, v.y, v.z);
+      const targetSpeed = 0.0044;
+      if (speed > 0.0001) {
+        const clamped = Math.min(0.0065, Math.max(0.0024, targetSpeed));
+        v.x = (v.x / speed) * clamped;
+        v.y = (v.y / speed) * (clamped * 0.25);
+        v.z = (v.z / speed) * clamped;
+      }
+
+      p.x += v.x * dt;
+      p.y = Math.max(-1.6, Math.min(2.4, p.y + v.y * dt));
+      p.z += v.z * dt;
+    }
+
+    function drawLitMoonSphere(sx, sy, radPx, lightDir2D, color) {
+      const len = Math.hypot(lightDir2D.x, lightDir2D.y) || 1;
+      const lx = lightDir2D.x / len;
+      const ly = lightDir2D.y / len;
+
+      const grad = sCtx.createRadialGradient(
+        sx + lx * radPx * 0.42,
+        sy + ly * radPx * 0.42,
+        radPx * 0.08,
+        sx,
+        sy,
+        radPx
+      );
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.45, color);
+      grad.addColorStop(1, "#111622");
+
+      sCtx.beginPath();
+      sCtx.arc(sx, sy, radPx, 0, Math.PI * 2);
+      sCtx.fillStyle = grad;
+      sCtx.fill();
+    }
+
+    function drawRealisticSphere3D(sx, sy, radPx, body) {
+      const halo = sCtx.createRadialGradient(sx, sy, radPx * 0.75, sx, sy, radPx * 1.42);
+      halo.addColorStop(0, body.color + "33");
+      halo.addColorStop(1, body.color + "00");
+      sCtx.fillStyle = halo;
+      sCtx.beginPath();
+      sCtx.arc(sx, sy, radPx * 1.42, 0, Math.PI * 2);
+      sCtx.fill();
+
+      const lightOffsetX = -radPx * 0.36;
+      const lightOffsetY = -radPx * 0.36;
+      const grad = sCtx.createRadialGradient(
+        sx + lightOffsetX,
+        sy + lightOffsetY,
+        radPx * 0.08,
+        sx,
+        sy,
+        radPx * 1.05
+      );
+      grad.addColorStop(0, body.light || "#ffffff");
+      grad.addColorStop(0.32, body.color);
+      grad.addColorStop(0.82, body.dark || body.color);
+      grad.addColorStop(1, "#090c12");
+
+      sCtx.save();
+      sCtx.beginPath();
+      sCtx.arc(sx, sy, radPx, 0, Math.PI * 2);
+      sCtx.fillStyle = grad;
+      sCtx.fill();
+      sCtx.clip();
+
+      sCtx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      sCtx.lineWidth = Math.max(1, radPx * 0.12);
+      for (const frac of [-0.35, 0.05, 0.42]) {
+        sCtx.beginPath();
+        sCtx.ellipse(
+          sx,
+          sy + radPx * frac,
+          radPx * 1.05,
+          radPx * 0.24,
+          -0.22,
+          0,
+          Math.PI * 2
+        );
+        sCtx.stroke();
+      }
+
+      const spec = sCtx.createRadialGradient(
+        sx - radPx * 0.42,
+        sy - radPx * 0.42,
+        0.5,
+        sx - radPx * 0.42,
+        sy - radPx * 0.42,
+        radPx * 0.38
+      );
+      spec.addColorStop(0, "rgba(255, 255, 255, 0.72)");
+      spec.addColorStop(1, "rgba(255, 255, 255, 0)");
+      sCtx.fillStyle = spec;
+      sCtx.beginPath();
+      sCtx.arc(sx - radPx * 0.42, sy - radPx * 0.42, radPx * 0.38, 0, Math.PI * 2);
+      sCtx.fill();
+
+      sCtx.restore();
+    }
+
+    function startPlanetZoomThenScroll(targetId) {
+      if (zoomAnim) return;
+      const body = BODIES.find(b => b.id === targetId) || BODIES[0];
+      const p = getBodyWorldPos(body);
+
+      zoomAnim = {
+        targetId,
+        color: body.color,
+        startTime: performance.now(),
+        duration: 460,
+        fromPos: { ...camPos },
+        toPos: {
+          x: p.x * 0.9,
+          y: p.y + 1.1,
+          z: p.z + 2.6
+        },
+        fromTgt: { ...camTgt },
+        toTgt: { x: p.x, y: p.y, z: p.z }
+      };
+    }
+
+    function resizeSolarCanvas() {
+      const rect = solarCanvas.parentElement.getBoundingClientRect();
+      cssW = Math.max(280, rect.width);
+      cssH = Math.max(260, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 4);
+
+      solarCanvas.width = Math.round(cssW * dpr);
+      solarCanvas.height = Math.round(cssH * dpr);
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawSolar3D(now) {
+      const dt = Math.min(48, Math.max(1, now - lastTs));
+      lastTs = now;
+
+      if (zoomAnim) {
+        const rawT = Math.min(1, (now - zoomAnim.startTime) / zoomAnim.duration);
+        const ease = rawT < 0.5
+          ? 4 * rawT * rawT * rawT
+          : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+        camPos.x = zoomAnim.fromPos.x + (zoomAnim.toPos.x - zoomAnim.fromPos.x) * ease;
+        camPos.y = zoomAnim.fromPos.y + (zoomAnim.toPos.y - zoomAnim.fromPos.y) * ease;
+        camPos.z = zoomAnim.fromPos.z + (zoomAnim.toPos.z - zoomAnim.fromPos.z) * ease;
+
+        camTgt.x = zoomAnim.fromTgt.x + (zoomAnim.toTgt.x - zoomAnim.fromTgt.x) * ease;
+        camTgt.y = zoomAnim.fromTgt.y + (zoomAnim.toTgt.y - zoomAnim.fromTgt.y) * ease;
+        camTgt.z = zoomAnim.fromTgt.z + (zoomAnim.toTgt.z - zoomAnim.fromTgt.z) * ease;
+
+        if (rawT >= 1) {
+          const doneId = zoomAnim.targetId;
+          const doneColor = zoomAnim.color;
+          zoomAnim = null;
+          camPos = { ...DEFAULT_CAM_POS };
+          camTgt = { ...DEFAULT_CAM_TGT };
+          triggerColorFlashThenScroll(doneId, doneColor);
+          requestAnimationFrame(drawSolar3D);
+          return;
+        }
+      }
+
+      sCtx.clearRect(0, 0, cssW, cssH);
+      const cx = cssW * 0.5;
+      const cy = cssH * 0.54;
+      const mobile = isMobileViewport();
+      const focal = Math.min(cssW, cssH) * (mobile ? 0.86 : 0.94);
+
+      const forward = norm3(sub3(camTgt, camPos));
+      const worldUp = { x: 0, y: 1, z: 0 };
+      let right = cross3(forward, worldUp);
+      if (Math.hypot(right.x, right.y, right.z) < 0.001) {
+        right = { x: 1, y: 0, z: 0 };
+      } else {
+        right = norm3(right);
+      }
+      const up = cross3(right, forward);
+
+      function projectPoint(pt) {
+        const rel = sub3(pt, camPos);
+        const camX = dot3(rel, right);
+        const camY = dot3(rel, up);
+        const camZ = dot3(rel, forward);
+        if (camZ <= 0.15) return null;
+        const scale = focal / camZ;
+        return {
+          sx: cx + camX * scale,
+          sy: cy - camY * scale,
+          depth: camZ,
+          scale
+        };
+      }
+
+      const mobileScale = mobile ? 0.78 : 1;
+
+      BODIES.forEach(b => {
+        if (b.isSun) return;
+        const active = hoveredId === b.id;
+        const r = b.orbitR * mobileScale;
+        const segs = 110;
+
+        sCtx.beginPath();
+        let started = false;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const p = projectPoint({
+            x: Math.cos(a) * r,
+            y: b.yOffset,
+            z: Math.sin(a) * r
+          });
+          if (!p) { started = false; continue; }
+          if (!started) { sCtx.moveTo(p.sx, p.sy); started = true; }
+          else sCtx.lineTo(p.sx, p.sy);
+        }
+        sCtx.strokeStyle = active ? b.color + "88" : "rgba(15, 19, 26, 0.13)";
+        sCtx.lineWidth = active ? 2.0 : 1.1;
+        sCtx.stroke();
+      });
+
+      const renderList = [];
+
+      BODIES.forEach(b => {
+        if (!b.isSun && !zoomAnim) {
+          const mult = hoveredId === b.id ? 0.5 : 1;
+          b.angle += b.speed * dt * mult;
+          if (b.moon) b.moon.angle += b.moon.speed * dt;
+        }
+        const worldPt = getBodyWorldPos(b);
+        const proj = projectPoint(worldPt);
+        if (!proj) return;
+
+        const isHovered = hoveredId === b.id;
+        const radScale = mobile ? 1.15 : 1;
+        const radPx = Math.max(6, b.radius3D * radScale * proj.scale * (isHovered ? 1.18 : 1));
+        renderList.push({
+          kind: "planet",
+          body: b,
+          worldPt,
+          sx: proj.sx,
+          sy: proj.sy,
+          depth: proj.depth,
+          radPx,
+          isHovered
+        });
+
+        if (b.moon) {
+          const mWorld = {
+            x: worldPt.x + Math.cos(b.moon.angle) * b.moon.r * mobileScale,
+            y: worldPt.y + 0.14,
+            z: worldPt.z + Math.sin(b.moon.angle) * b.moon.r * mobileScale
+          };
+          const mProj = projectPoint(mWorld);
+          if (mProj) {
+            const toPlanet = norm3(sub3(worldPt, mWorld));
+            const light2D = {
+              x: dot3(toPlanet, right),
+              y: -dot3(toPlanet, up)
+            };
+            renderList.push({
+              kind: "moon",
+              color: b.color,
+              light2D,
+              sx: mProj.sx,
+              sy: mProj.sy,
+              depth: mProj.depth,
+              radPx: Math.max(4, b.moon.rad3D * mProj.scale)
+            });
+          }
+        }
+      });
+
+      if (!zoomAnim) {
+        updateFreeSatellite(dt);
+      }
+      const satProj = projectPoint(SATELLITE_GAME.pos);
+      if (satProj) {
+        const isSatHovered = hoveredId === SATELLITE_GAME.id;
+        renderList.push({
+          kind: "satGame",
+          body: SATELLITE_GAME,
+          sx: satProj.sx,
+          sy: satProj.sy,
+          depth: satProj.depth,
+          radPx: Math.max(7, SATELLITE_GAME.radius3D * (mobile ? 1.2 : 1) * satProj.scale * (isSatHovered ? 1.2 : 1)),
+          isHovered: isSatHovered
+        });
+      }
+
+      renderList.sort((a, b) => b.depth - a.depth);
+      hitTargets = [];
+
+      renderList.forEach(item => {
+        if (item.kind === "moon") {
+          drawLitMoonSphere(item.sx, item.sy, item.radPx, item.light2D, item.color);
+          return;
+        }
+
+        const { body, sx, sy, radPx, isHovered } = item;
+
+        if (body.ring) {
+          sCtx.save();
+          sCtx.beginPath();
+          sCtx.ellipse(sx, sy, radPx * 1.9, radPx * 0.58, -0.24, 0, Math.PI * 2);
+          sCtx.strokeStyle = body.color + "88";
+          sCtx.lineWidth = 1.7;
+          sCtx.stroke();
+          sCtx.restore();
+        }
+
+        if (isHovered) {
+          sCtx.beginPath();
+          sCtx.arc(sx, sy, radPx + 6, 0, Math.PI * 2);
+          sCtx.strokeStyle = body.color + "77";
+          sCtx.lineWidth = 1.8;
+          sCtx.stroke();
+        }
+
+        drawRealisticSphere3D(sx, sy, radPx, body);
+
+        sCtx.font = body.isSun
+          ? `700 ${mobile ? 12 : 13.5}px ${getComputedStyle(document.body).fontFamily}`
+          : `700 ${mobile ? 11 : 12}px ${getComputedStyle(document.body).fontFamily}`;
+        sCtx.textAlign = "center";
+        sCtx.fillStyle = isHovered ? body.color : "rgba(15, 19, 26, 0.9)";
+        const labelY = body.isSun ? sy + radPx + 16 : sy - radPx - 8;
+        sCtx.fillText(body.label, sx, labelY);
+
+        hitTargets.push({
+          id: body.id,
+          x: sx,
+          y: sy,
+          hitR: Math.max(mobile ? 28 : 22, radPx + (mobile ? 16 : 12)),
+          depth: item.depth
+        });
+      });
+
+      requestAnimationFrame(drawSolar3D);
+    }
+
+    function getHitAt(clientX, clientY) {
+      const rect = solarCanvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const ordered = [...hitTargets].sort((a, b) => a.depth - b.depth);
+      for (let i = 0; i < ordered.length; i++) {
+        const t = ordered[i];
+        if (Math.hypot(px - t.x, py - t.y) <= t.hitR) return t.id;
+      }
+      return null;
+    }
+
+    solarCanvas.addEventListener("pointermove", e => {
+      hoveredId = getHitAt(e.clientX, e.clientY);
+      solarCanvas.style.cursor = hoveredId ? "pointer" : "default";
+    }, { passive: true });
+
+    solarCanvas.addEventListener("click", e => {
+      const id = getHitAt(e.clientX, e.clientY);
+      if (!id) return;
+      if (id === SATELLITE_GAME.id) {
+        openSatGameModal();
+      } else {
+        startPlanetZoomThenScroll(id);
+      }
+    });
+
+    window.addEventListener("resize", resizeSolarCanvas, { passive: true });
+    resizeSolarCanvas();
+    requestAnimationFrame(drawSolar3D);
+
+    /* Gioco semplice legato al satellite */
+    const satBackdrop = document.getElementById("sat-modal-backdrop");
+    const satCloseBtn = document.getElementById("sat-close-btn");
+    const satStartBtn = document.getElementById("sat-start-btn");
+    const satScoreEl = document.getElementById("sat-score");
+    const satBestEl = document.getElementById("sat-best");
+    const satTimeEl = document.getElementById("sat-time");
+    const satGameCanvas = document.getElementById("sat-game-canvas");
+    const gCtx = satGameCanvas.getContext("2d");
+
+    const SAT_BEST_KEY = "alemau_panoramica_sat_best_v1";
+    let satBest = parseInt(localStorage.getItem(SAT_BEST_KEY) || "0", 10) || 0;
+    satBestEl.textContent = String(satBest);
+
+    let gameActive = false;
+    let gameScore = 0;
+    let gameTimeLeft = 20;
+    let gameLastTs = 0;
+    let gameTimerAcc = 0;
+    let gameTargets = [];
+
+    function spawnTarget() {
+      const w = satGameCanvas.width;
+      const h = satGameCanvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 16 + Math.random() * 4;
+      const speed = (0.0014 + Math.random() * 0.0012) * (Math.random() < 0.5 ? 1 : -1);
+      const orbitDist = 36 + Math.random() * 62;
+      gameTargets.push({
+        cx,
+        cy,
+        orbitDist,
+        angle,
+        speed,
+        radius
+      });
+    }
+
+    function resetSatGame() {
+      gameScore = 0;
+      gameTimeLeft = 20;
+      gameTimerAcc = 0;
+      gameTargets = [];
+      satScoreEl.textContent = "0";
+      satTimeEl.textContent = "20s";
+      for (let i = 0; i < 4; i++) spawnTarget();
+    }
+
+    function openSatGameModal() {
+      satBackdrop.classList.add("open");
+      if (!gameActive) {
+        resetSatGame();
+        drawSatGameIdle();
+      }
+    }
+
+    function closeSatGameModal() {
+      gameActive = false;
+      satBackdrop.classList.remove("open");
+    }
+
+    satCloseBtn.addEventListener("click", closeSatGameModal);
+    satBackdrop.addEventListener("click", e => {
+      if (e.target === satBackdrop) closeSatGameModal();
+    });
+
+    satStartBtn.addEventListener("click", () => {
+      resetSatGame();
+      gameActive = true;
+      gameLastTs = performance.now();
+      requestAnimationFrame(loopSatGame);
+    });
+
+    function drawSatGameIdle() {
+      const w = satGameCanvas.width;
+      const h = satGameCanvas.height;
+      gCtx.clearRect(0, 0, w, h);
+
+      gCtx.fillStyle = "#0ea5e9";
+      gCtx.beginPath();
+      gCtx.arc(w * 0.5, h * 0.5, 10, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gCtx.fillStyle = "#0f131a";
+      gCtx.font = `700 13px ${getComputedStyle(document.body).fontFamily}`;
+      gCtx.textAlign = "center";
+      gCtx.fillText("Premi 'Avvia partita' e colpisci i bersagli", w * 0.5, h - 18);
+    }
+
+    function loopSatGame(now) {
+      if (!gameActive) return;
+      const dt = Math.min(48, Math.max(1, now - gameLastTs));
+      gameLastTs = now;
+
+      gameTimerAcc += dt;
+      if (gameTimerAcc >= 1000) {
+        gameTimerAcc -= 1000;
+        gameTimeLeft = Math.max(0, gameTimeLeft - 1);
+        satTimeEl.textContent = `${gameTimeLeft}s`;
+        if (gameTimeLeft <= 0) {
+          gameActive = false;
+          if (gameScore > satBest) {
+            satBest = gameScore;
+            localStorage.setItem(SAT_BEST_KEY, String(satBest));
+            satBestEl.textContent = String(satBest);
+          }
+          drawSatGameOver();
+          return;
+        }
+      }
+
+      const w = satGameCanvas.width;
+      const h = satGameCanvas.height;
+      gCtx.clearRect(0, 0, w, h);
+
+      gCtx.fillStyle = "#0066ff";
+      gCtx.beginPath();
+      gCtx.arc(w * 0.5, h * 0.5, 9, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gameTargets.forEach(t => {
+        t.angle += t.speed * dt;
+        const x = t.cx + Math.cos(t.angle) * t.orbitDist;
+        const y = t.cy + Math.sin(t.angle) * t.orbitDist;
+        t.px = x;
+        t.py = y;
+
+        gCtx.fillStyle = "#0ea5e9";
+        gCtx.beginPath();
+        gCtx.arc(x, y, t.radius, 0, Math.PI * 2);
+        gCtx.fill();
+
+        gCtx.strokeStyle = "#ffffff";
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        gCtx.arc(x, y, t.radius - 4, 0, Math.PI * 2);
+        gCtx.stroke();
+      });
+
+      requestAnimationFrame(loopSatGame);
+    }
+
+    function drawSatGameOver() {
+      const w = satGameCanvas.width;
+      const h = satGameCanvas.height;
+      gCtx.fillStyle = "rgba(255, 255, 255, 0.88)";
+      gCtx.fillRect(0, 0, w, h);
+      gCtx.fillStyle = "#0f131a";
+      gCtx.font = `800 16px ${getComputedStyle(document.body).fontFamily}`;
+      gCtx.textAlign = "center";
+      gCtx.fillText(`Tempo scaduto • Punti: ${gameScore}`, w * 0.5, h * 0.5 - 6);
+      gCtx.fillStyle = "#555e70";
+      gCtx.font = `600 12px ${getComputedStyle(document.body).fontFamily}`;
+      gCtx.fillText("Premi 'Avvia partita' per rigiocare", w * 0.5, h * 0.5 + 18);
+    }
+
+    satGameCanvas.addEventListener("click", e => {
+      if (!gameActive) return;
+      const rect = satGameCanvas.getBoundingClientRect();
+      const scaleX = satGameCanvas.width / (rect.width || 1);
+      const scaleY = satGameCanvas.height / (rect.height || 1);
+      const clickX = (e.clientX - rect.left) * scaleX;
+      const clickY = (e.clientY - rect.top) * scaleY;
+
+      for (let i = gameTargets.length - 1; i >= 0; i--) {
+        const t = gameTargets[i];
+        if (Math.hypot(clickX - (t.px || 0), clickY - (t.py || 0)) <= t.radius + 10) {
+          gameTargets.splice(i, 1);
+          gameScore += 1;
+          satScoreEl.textContent = String(gameScore);
+          if (gameScore > satBest) {
+            satBest = gameScore;
+            localStorage.setItem(SAT_BEST_KEY, String(satBest));
+            satBestEl.textContent = String(satBest);
+          }
+          spawnTarget();
+          break;
+        }
+      }
+    });
+
+    /* Carosello Panoramica */
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
     function renderPanoramica() {
-      const ordinati = [...GIORNI.slice(2), ...GIORNI.slice(0, 2)];
-      document.getElementById("panoramica-track").innerHTML = ordinati.map(d => `
-        <div class="snap-card" style="border-top: 4px solid var(--c-home);">
-          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:6px; border-bottom:1px solid var(--line);">
-            <strong>${d.giorno}</strong>
-            <span style="font-size:0.78rem; color:var(--muted); font-weight:700;">${d.wd}</span>
+      const stage = document.getElementById("panoramica-track");
+      const hint = document.getElementById("pano-hint");
+      const rotator = document.getElementById("panoramica-rotator");
+      const prevBtn = document.getElementById("pano-prev");
+      const nextBtn = document.getElementById("pano-next");
+      const count = GIORNI.length;
+
+      let pos = 2.0;
+      let targetPos = 2.0;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartPos = 0;
+      let movedDuringDrag = false;
+      let lastReportedIdx = -1;
+
+      stage.innerHTML = GIORNI.map((d, idx) => `
+        <article class="pano-card" data-idx="${idx}">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--line);">
+            <strong class="pano-card-title">${d.giorno}</strong>
+            <span style="font-family:var(--font-mono); font-size:0.76rem; color:var(--muted); font-weight:700;">${d.wd}</span>
           </div>
-          <div style="font-size:0.86rem; color:var(--muted); display:flex; flex-direction:column; gap:4px;">
-            <div><b style="color:var(--text);">Lavoro:</b> ${d.lavoro}</div>
-            <div><b style="color:var(--text);">Piscina:</b> ${d.piscina}</div>
-            <div><b style="color:var(--text);">Palestra:</b> ${d.palestra}</div>
-            <div><b style="color:var(--text);">Università:</b> ${d.uni}</div>
+          <div class="pano-card-body">
+            <div><b style="color:var(--ink);">Lavoro:</b> ${d.lavoro}</div>
+            <div><b style="color:var(--ink);">Piscina:</b> ${d.piscina}</div>
+            <div><b style="color:var(--ink);">Palestra:</b> ${d.palestra}</div>
+            <div><b style="color:var(--ink);">Università:</b> ${d.uni}</div>
           </div>
-        </div>
+        </article>
       `).join("");
+
+      const cards = Array.from(stage.querySelectorAll(".pano-card"));
+
+      function updateLayout() {
+        const w = stage.clientWidth || 900;
+        const sideOffset = Math.min(280, w * 0.34);
+
+        cards.forEach((card, i) => {
+          const delta = mod(i - pos + count * 0.5, count) - count * 0.5;
+          const absD = Math.abs(delta);
+
+          if (absD > 2.2) {
+            card.style.opacity = "0";
+            card.style.pointerEvents = "none";
+            card.style.zIndex = "1";
+            card.style.transform = "translate3d(-50%, -50%, 0) scale(0.65)";
+            return;
+          }
+
+          const isCenter = absD < 0.35;
+          const x = delta * sideOffset;
+          const scale = Math.max(0.68, 1 - absD * 0.24);
+          const opacity = Math.max(0.24, 1 - absD * 0.46);
+          const zIndex = Math.round(40 - absD * 14);
+          const blurPx = Math.min(2.2, absD * 1.15);
+
+          card.style.opacity = opacity.toFixed(3);
+          card.style.zIndex = String(zIndex);
+          card.style.pointerEvents = absD < 1.35 ? "auto" : "none";
+          card.style.filter = absD > 0.06 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+          card.style.boxShadow = isCenter
+            ? "0 14px 32px rgba(0, 102, 255, 0.12)"
+            : "0 4px 12px rgba(15, 19, 26, 0.04)";
+          card.style.background = isCenter ? "#ffffff" : "#f8f9fb";
+          card.style.transform = `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)})`;
+        });
+
+        const activeIdx = mod(Math.round(pos), count);
+        if (activeIdx !== lastReportedIdx) {
+          lastReportedIdx = activeIdx;
+          const activeDay = GIORNI[activeIdx];
+          hint.textContent = `${activeDay.giorno} (${activeDay.wd})`;
+          rotator.textContent = `${activeDay.giorno} // ${activeDay.wd}`;
+        }
+      }
+
+      let prevFrame = performance.now();
+      function animate(now) {
+        const frameFactor = Math.min(2.2, Math.max(0.4, (now - prevFrame) / 16.666));
+        prevFrame = now;
+
+        if (!isDragging) {
+          const alpha = 1 - Math.pow(1 - 0.14, frameFactor);
+          pos += (targetPos - pos) * alpha;
+          if (Math.abs(targetPos - pos) < 0.0005) pos = targetPos;
+        }
+        updateLayout();
+        requestAnimationFrame(animate);
+      }
+
+      prevBtn.addEventListener("click", () => { targetPos -= 1; });
+      nextBtn.addEventListener("click", () => { targetPos += 1; });
+
+      stage.addEventListener("pointerdown", e => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        isDragging = true;
+        movedDuringDrag = false;
+        dragStartX = e.clientX;
+        dragStartPos = pos;
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener("pointermove", e => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 5) movedDuringDrag = true;
+        const stepPx = Math.min(250, (stage.clientWidth || 900) * 0.28);
+        pos = dragStartPos - dx / stepPx;
+        targetPos = pos;
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+        targetPos = Math.round(pos);
+      }
+
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      cards.forEach((card, i) => {
+        card.addEventListener("click", () => {
+          if (movedDuringDrag) return;
+          const diff = mod(i - pos + count * 0.5, count) - count * 0.5;
+          targetPos = pos + diff;
+        });
+      });
+
+      window.addEventListener("resize", updateLayout, { passive: true });
+      updateLayout();
+      requestAnimationFrame(animate);
+    }
+
+    function updateParallax() {
+      const els = Array.from(document.querySelectorAll(".sec-reveal"));
+      const vh = window.innerHeight || 800;
+      els.forEach((sec, idx) => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top < vh * 0.98) {
+          sec.classList.add("is-in");
+        }
+        const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+        const clamped = Math.max(-1, Math.min(1, centerOffset));
+        const direction = idx % 2 === 0 ? 1 : -0.85;
+        const py = (clamped * 14 * direction).toFixed(1);
+        sec.style.setProperty("--parallax-y", `${py}px`);
+
+        const bg = sec.querySelector(".media-bg");
+        if (bg) {
+          const bgShift = (-clamped * 9).toFixed(1);
+          bg.style.transform = `translate3d(0, ${bgShift}px, 0) scale(1.06)`;
+        }
+      });
+    }
+
+    function initSectionReveal() {
+      let ticking = false;
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(() => {
+            updateParallax();
+            ticking = false;
+          });
+        }
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
     }
 
     function renderLavoro() {
       document.getElementById("lavoro-track").innerHTML = GIORNI.map(d => {
         const free = d.lavoro.toLowerCase() === "libero";
         return `
-          <div class="snap-card" style="min-width:175px; border-left:4px solid var(--c-lavoro); background:${free ? "var(--c-lavoro-soft)" : "#ffffff"};">
-            <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">${d.giorno}</div>
-            <div style="font-size:1.1rem; font-weight:800; color:var(--text); margin-top:4px;">${d.lavoro}</div>
+          <div class="snap-card" style="border-left:4px solid var(--c-lavoro); background:${free ? "var(--c-lavoro-soft)" : "var(--card)"};">
+            <div style="font-size:0.74rem; font-weight:700; color:var(--muted);">${d.giorno} • ${d.wd}</div>
+            <div style="font-size:0.98rem; font-weight:800; color:var(--ink); margin-top:4px;">${d.lavoro}</div>
           </div>
         `;
       }).join("");
@@ -929,9 +2243,9 @@
       const item = LIVELLI_PISCINA[lvl];
       document.getElementById("pool-chip").textContent = `Livello ${lvl} / 5 • ~1h`;
       document.getElementById("pool-output").innerHTML = `
-        <strong style="color:var(--text); font-size:1rem;">${item.titolo}</strong>
+        <strong style="color:var(--ink); font-size:0.98rem;">${item.titolo}</strong>
         <span>${item.testo}</span>
-        <span><b style="color:var(--text);">Spalle:</b> ${item.spalle}</span>
+        <span><b style="color:var(--ink);">Spalle:</b> ${item.spalle}</span>
       `;
     }
 
@@ -965,18 +2279,20 @@
     ];
 
     let idxCibo = 0;
+    let highlightRitual = true;
 
     function renderCibo() {
       const giorni = ROTAZIONI_CIBO[idxCibo];
+      const cls = highlightRitual ? "ritual-highlight" : "";
       document.getElementById("cibo-title").textContent = `Rotazione Settimanale #${idxCibo + 1}`;
       document.getElementById("cibo-grid").innerHTML = giorni.map(d => `
         <div class="meal-tile">
           <strong>${d.giorno}</strong>
-          <span><b>Mattina:</b> ${d.mattina}</span>
+          <span class="${cls}"><b>Mattina:</b> ${d.mattina}</span>
           <span><b>Pranzo:</b> ${d.pranzo}</span>
           <span><b>Merenda:</b> ${d.merenda}</span>
           <span><b>Cena:</b> ${d.cena}</span>
-          <span><b>Sera:</b> ${d.sera}</span>
+          <span class="${cls}"><b>Sera:</b> ${d.sera}</span>
         </div>
       `).join("");
     }
@@ -986,112 +2302,88 @@
       renderCibo();
     });
 
-    // Sottotitolo dinamico che gira sotto il titolo grande dentro ogni banner
+    const ciboRitualBtn = document.getElementById("cibo-ritual-btn");
+    ciboRitualBtn.addEventListener("click", () => {
+      highlightRitual = !highlightRitual;
+      ciboRitualBtn.classList.toggle("active", highlightRitual);
+      renderCibo();
+    });
+
     const palestraRot = document.getElementById("palestra-rotator");
-    const palestraSteps = ["Giorno A", "Giorno B"];
+    const palestraSteps = ["Giorno A // Carichi leggeri", "Giorno B // Carichi leggeri"];
     let pIdx = 0;
     setInterval(() => {
       pIdx = (pIdx + 1) % palestraSteps.length;
       palestraRot.textContent = palestraSteps[pIdx];
     }, 2600);
 
-    document.querySelectorAll(".banner-rotator[data-rotator]").forEach(el => {
-      const items = el.dataset.rotator.split("|");
-      if (items.length < 2) return;
-      let i = 0;
-      setInterval(() => {
-        i = (i + 1) % items.length;
-        el.textContent = items[i];
-      }, 3200);
-    });
+    const UNI_GOAL_KEY = "alemau_panoramica_uni_goals_v1";
+    const UNI_GOAL_TOTAL = 23;
 
-    // Lente d'ingrandimento a scomparsa per la barra di ricerca
-    const lensToggle = document.getElementById("lens-toggle");
-    const searchDrawer = document.getElementById("search-drawer");
-    const searchClose = document.getElementById("search-close");
-    const searchInput = document.getElementById("top-search");
-    const searchStatus = document.getElementById("search-status");
-
-    function resetSearch() {
-      searchInput.value = "";
-      document.querySelectorAll(".sec").forEach(s => s.style.display = "");
-      searchStatus.style.display = "none";
+    function readUniGoal() {
+      const saved = localStorage.getItem(UNI_GOAL_KEY);
+      const val = saved !== null ? parseInt(saved, 10) : 5;
+      return Number.isFinite(val) ? Math.min(Math.max(val, 0), UNI_GOAL_TOTAL) : 5;
     }
 
-    lensToggle.addEventListener("click", () => {
-      const isOpen = searchDrawer.classList.toggle("open");
-      if (isOpen) {
-        setTimeout(() => searchInput.focus(), 40);
-      } else {
-        resetSearch();
-      }
+    function renderUniGoal() {
+      const current = readUniGoal();
+      const pct = Math.round((current / UNI_GOAL_TOTAL) * 100);
+      const exactPct = ((current / UNI_GOAL_TOTAL) * 100).toFixed(2);
+      const remaining = UNI_GOAL_TOTAL - current;
+
+      document.getElementById("uni-goal-chip").textContent = `${current} / ${UNI_GOAL_TOTAL} • ${pct}%`;
+      document.getElementById("uni-goal-fill").style.width = `${exactPct}%`;
+      document.getElementById("uni-goal-track").setAttribute("aria-valuenow", current);
+      document.getElementById("uni-goal-text").textContent = remaining > 0
+        ? `Completati ${current} esami/obiettivi su ${UNI_GOAL_TOTAL} (mancano ${remaining})`
+        : `Tutti i ${UNI_GOAL_TOTAL} obiettivi completati!`;
+    }
+
+    document.getElementById("uni-goal-dec").addEventListener("click", () => {
+      localStorage.setItem(UNI_GOAL_KEY, Math.max(0, readUniGoal() - 1));
+      renderUniGoal();
     });
 
-    searchClose.addEventListener("click", () => {
-      searchDrawer.classList.remove("open");
-      resetSearch();
+    document.getElementById("uni-goal-inc").addEventListener("click", () => {
+      localStorage.setItem(UNI_GOAL_KEY, Math.min(UNI_GOAL_TOTAL, readUniGoal() + 1));
+      renderUniGoal();
     });
 
-    searchInput.addEventListener("input", () => {
-      const q = searchInput.value.trim().toLowerCase();
-      const secs = document.querySelectorAll(".sec");
-      if (!q) {
-        secs.forEach(s => s.style.display = "");
-        searchStatus.style.display = "none";
-        return;
-      }
-      let matches = 0;
-      secs.forEach(s => {
-        const hay = (s.dataset.search + " " + s.innerText).toLowerCase();
-        const ok = hay.includes(q);
-        s.style.display = ok ? "" : "none";
-        if (ok) matches++;
-      });
-      searchStatus.style.display = "block";
-      searchStatus.textContent = matches ? `Risultati per "${searchInput.value.trim()}": ${matches} sezioni` : `Nessuna sezione trovata per "${searchInput.value.trim()}"`;
-    });
+    const NOTES_KEY = "alemau_panoramica_notes_v1";
+    const notesListEl = document.getElementById("notes-list");
 
-    // Pulsante pop-up freccia verso l'alto in basso a destra
-    const scrollTopBtn = document.getElementById("scroll-top-btn");
-    window.addEventListener("scroll", () => {
-      scrollTopBtn.classList.toggle("visible", window.scrollY > 240);
-    }, { passive: true });
+    function readNotes() { return JSON.parse(localStorage.getItem(NOTES_KEY) || "[]"); }
+    function writeNotes(arr) { localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); }
 
-    scrollTopBtn.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    // Barra Gemini in basso
-    const GEM_KEY = "alemau_panoramica_gemini_notes_v1";
-    function readGem() { return JSON.parse(localStorage.getItem(GEM_KEY) || "[]"); }
-    function writeGem(arr) { localStorage.setItem(GEM_KEY, JSON.stringify(arr)); }
-
-    function renderGem() {
-      const list = document.getElementById("gemini-list");
-      const items = readGem();
-      list.innerHTML = items.map(it => `
-        <div class="gemini-item">
-          <span><b>Gemini:</b> ${escapeHtml(it.text)}</span>
-          <button onclick="delGem(${it.id})" title="Elimina">✕</button>
+    function renderNotes() {
+      const items = readNotes();
+      notesListEl.innerHTML = items.map(it => `
+        <div class="notes-item">
+          <span><b>Nota:</b> ${escapeHtml(it.text)}</span>
+          <button type="button" class="del-note" data-id="${it.id}" title="Elimina">✕</button>
         </div>
       `).join("");
     }
 
-    function delGem(id) {
-      writeGem(readGem().filter(it => it.id !== id));
-      renderGem();
-    }
+    notesListEl.addEventListener("click", e => {
+      const btn = e.target.closest(".del-note");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      writeNotes(readNotes().filter(it => it.id !== id));
+      renderNotes();
+    });
 
-    document.getElementById("gemini-form").addEventListener("submit", e => {
+    document.getElementById("notes-form").addEventListener("submit", e => {
       e.preventDefault();
-      const inp = document.getElementById("gemini-input");
+      const inp = document.getElementById("notes-input");
       const val = inp.value.trim();
       if (!val) return;
-      const items = readGem();
+      const items = readNotes();
       items.unshift({ id: Date.now(), text: val });
-      writeGem(items);
+      writeNotes(items);
       inp.value = "";
-      renderGem();
+      renderNotes();
     });
 
     function escapeHtml(str) {
@@ -1100,11 +2392,20 @@
       }[m]));
     }
 
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && satBackdrop.classList.contains("open")) {
+        closeSatGameModal();
+      }
+    });
+
     renderPanoramica();
+    initSectionReveal();
     renderLavoro();
     renderPiscina(1);
     renderCibo();
-    renderGem();
+    renderUniGoal();
+    renderNotes();
+    updateParallax();
   </script>
 </body>
 </html>
