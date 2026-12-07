@@ -69,7 +69,7 @@
       min-height: 100dvh;
     }
 
-    /* Orologio minimale analogico + giorno in cui si guarda in alto a destra */
+    /* Orologio minimale analogico + giorno in cui si guarda in alto a destra (solo su sistema solare) */
     .top-clock-stack {
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
@@ -79,6 +79,13 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    body.scrolled-past-hero .top-clock-stack {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
     }
 
     .top-analog-clock {
@@ -360,7 +367,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.15s ease;
     }
 
     .home-scroll-fab:hover {
@@ -368,6 +375,11 @@
       border-color: var(--c-home);
       color: #ffffff;
       transform: translateY(-2px);
+    }
+
+    body.notes-typing .home-scroll-fab {
+      opacity: 0;
+      pointer-events: none;
     }
 
     /* Sezioni scorrevoli una sotto l'altra */
@@ -462,9 +474,6 @@
       border-radius: var(--radius);
       overflow: hidden;
       min-height: 128px;
-      display: flex;
-      align-items: flex-end;
-      padding: 16px 18px;
       border: 1px solid var(--line);
       background: var(--surface);
     }
@@ -479,25 +488,9 @@
       will-change: transform;
     }
 
-    .media-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      background: linear-gradient(180deg, rgba(15, 19, 26, 0.08) 0%, rgba(15, 19, 26, 0.74) 100%);
-    }
-
-    .media-caption {
-      position: relative;
-      z-index: 2;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .grid-2 {
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
       gap: 14px;
     }
 
@@ -639,26 +632,114 @@
       gap: 5px;
     }
 
-    .h-track {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
+    /* Carosello Lavoro giorno centrale senza sfondo sfocato e con prima e dopo visibili */
+    .lavoro-stage {
+      position: relative;
+      height: 215px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
     }
 
-    .snap-card {
-      min-width: 162px;
-      flex: 0 0 auto;
-      scroll-snap-align: start;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
+    .lavoro-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(350px, 80vw);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-top: 4px solid var(--c-lavoro);
+      border-radius: 18px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 8px;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+
+    /* Carosello Cibo giorno per giorno con laterali sfocati */
+    .cibo-stage {
+      position: relative;
+      height: 315px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .cibo-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(490px, 88vw);
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-top: 4px solid var(--c-cibo);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform-origin: center center;
+      will-change: transform, opacity, filter;
+    }
+
+    .cibo-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cibo-card-title {
+      font-size: 1.16rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .refresh-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--c-cibo-soft);
+      color: var(--c-cibo);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cibo-meal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .cibo-meal-row {
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      line-height: 1.38;
+    }
+
+    .cibo-meal-row b {
+      color: var(--ink);
     }
 
     .lvl-row {
@@ -684,75 +765,18 @@
       border-color: var(--c-piscina);
     }
 
-    .cibo-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .cibo-filter-btn {
-      border: 1px solid var(--line-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .cibo-filter-btn.active {
-      background: var(--c-cibo);
-      color: #ffffff;
-      border-color: var(--c-cibo);
-    }
-
-    .refresh-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: var(--c-cibo-soft);
-      color: var(--c-cibo);
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .meals-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 10px;
-    }
-
-    .meal-tile {
+    .pool-box {
+      padding: 10px 12px;
+      border-radius: 12px;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-top: 3px solid var(--c-cibo);
-      border-radius: 14px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.84rem;
-    }
-
-    .meal-tile strong {
-      font-size: 0.92rem;
-      margin-bottom: 2px;
-      color: var(--ink);
-    }
-
-    .meal-tile span {
+      font-size: 0.88rem;
+      line-height: 1.42;
       color: var(--muted);
     }
 
-    .meal-tile .ritual-highlight {
+    .pool-box b {
       color: var(--ink);
-      font-weight: 600;
     }
 
     .uni-grid {
@@ -769,25 +793,19 @@
       padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-    }
-
-    .uni-box small {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--c-uni);
+      gap: 6px;
     }
 
     .uni-box h3 {
-      font-size: 0.94rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
     }
 
-    .uni-box p {
-      font-size: 0.84rem;
+    .uni-lesson-line {
+      font-size: 0.88rem;
       color: var(--muted);
+      line-height: 1.42;
     }
 
     .uni-links {
@@ -857,38 +875,15 @@
       cursor: pointer;
     }
 
+    /* Note essenziali senza colori */
     .notes-dock {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-top: 3px solid var(--c-lavoro);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-    }
-
-    .notes-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .notes-dots {
-      display: inline-flex;
-      gap: 5px;
-      margin-left: 6px;
-    }
-
-    .notes-dots i {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
+      gap: 10px;
     }
 
     .notes-bar {
@@ -911,9 +906,9 @@
     .notes-bar button {
       padding: 10px 18px;
       border-radius: 999px;
-      border: none;
-      background: var(--c-lavoro);
-      color: #ffffff;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--ink);
       font-weight: 700;
       font-size: 0.85rem;
       cursor: pointer;
@@ -931,6 +926,7 @@
       border-radius: 12px;
       padding: 9px 13px;
       font-size: 0.86rem;
+      color: var(--ink);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -997,6 +993,20 @@
         width: min(350px, 90vw);
         padding: 16px 18px;
       }
+      .lavoro-stage {
+        height: 205px;
+      }
+      .lavoro-card {
+        width: min(295px, 82vw);
+        padding: 15px 16px;
+      }
+      .cibo-stage {
+        height: 310px;
+      }
+      .cibo-card {
+        width: min(350px, 90vw);
+        padding: 15px 16px;
+      }
       .step-rows li {
         flex-direction: column;
         align-items: flex-start;
@@ -1010,8 +1020,8 @@
 </head>
 <body>
 
-  <!-- Orologio minimale analogico + giorno in cui si guarda in alto a destra -->
-  <div class="top-clock-stack">
+  <!-- Orologio minimale analogico + giorno in cui si guarda in alto a destra (solo su sistema solare) -->
+  <div class="top-clock-stack" id="top-clock-stack">
     <button type="button" class="top-analog-clock" id="top-clock-btn" title="Mostra o nascondi ora esatta" aria-label="Mostra o nascondi ora esatta" aria-expanded="false">
       <canvas id="analog-clock-canvas" width="64" height="64"></canvas>
     </button>
@@ -1086,126 +1096,139 @@
       <div class="pano-stage" id="panoramica-track" aria-label="Giorni in scorrimento continuo"></div>
     </section>
 
-    <section class="sec sec-reveal t-palestra" id="palestra" data-search="palestra giorno a giorno b bastone spalle petto chest press schiena gambe addominali">
+    <section class="sec sec-reveal t-palestra" id="palestra" data-search="palestra schiena tirate spinta spalle gambe addominali carichi leggeri">
       <div class="topic-header">
         <div class="topic-title-wrap">
           <h2>Palestra</h2>
-          <span class="topic-rotator" id="palestra-rotator">Giorno A // Carichi leggeri</span>
+          <span class="topic-rotator" id="palestra-rotator">3 sessioni per sezione // Sempre addominali alla fine</span>
         </div>
         <span class="topic-dot-tag">Allenamento</span>
       </div>
 
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-palestra);"></div>
-        <div class="media-overlay"></div>
-        <div class="media-caption">Scheda A / B • Carichi leggeri &amp; mobilità</div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <div class="apple-card">
           <div class="card-top">
-            <h3>Giorno A</h3>
-            <span class="chip">Carichi leggeri</span>
+            <h3>1. Schiena &amp; Tirate</h3>
+            <span class="chip">Dorso • Fine: Addominali</span>
           </div>
           <ul class="step-rows">
-            <li><span>Spalle • Bastone per le spalle</span><span>Mobilità &amp; attivazione</span></li>
-            <li><span>Petto • Chest press (gomiti ~45°)</span><span>Carico leggero</span></li>
-            <li><span>Schiena • Upper back + trazioni supine/neutre</span><span>Controllo scapolare</span></li>
-            <li><span>Gambe • Leg press + leg curl</span><span>Carico leggero</span></li>
-            <li><span>Addominali • Addominali</span><span>Chiusura</span></li>
+            <li><span>Bastone spalle + rotazioni scapolari</span><span>Riscaldamento 6'</span></li>
+            <li><span>Lat machine / pull down presa neutra</span><span>3–4 × 10–12 • Rip. 75"</span></li>
+            <li><span>Upper back / row controllato</span><span>3 × 10–12 • Rip. 75"</span></li>
+            <li><span>Trazioni supine o assistite (no strappi)</span><span>2–3 × 6–8 • Rip. 90"</span></li>
+            <li><span>Addominali (crunch / plank controllato)</span><span>Sempre alla fine • 3 serie</span></li>
           </ul>
         </div>
 
         <div class="apple-card">
           <div class="card-top">
-            <h3>Giorno B</h3>
-            <span class="chip">Carichi leggeri</span>
+            <h3>2. Spinta &amp; Spalle Protette</h3>
+            <span class="chip">Petto/Spalle • Fine: Addominali</span>
           </div>
           <ul class="step-rows">
-            <li><span>Spalle • Bastone per le spalle</span><span>Mobilità &amp; attivazione</span></li>
-            <li><span>Petto • Chest press</span><span>Carico leggero</span></li>
-            <li><span>Schiena • Pull down + upper back / trazioni prone</span><span>Controllo scapolare</span></li>
-            <li><span>Gambe • Leg press station + leg extension</span><span>Carico leggero</span></li>
-            <li><span>Addominali • Addominali</span><span>Chiusura</span></li>
+            <li><span>Bastone spalle + extrarotazioni leggere</span><span>Riscaldamento 6'</span></li>
+            <li><span>Chest press macchina (gomiti ~45°, zero dolore)</span><span>3 × 10–12 • Rip. 75"</span></li>
+            <li><span>Pulley / rematore basso per bilanciare</span><span>3 × 12 • Rip. 75"</span></li>
+            <li><span>Bicipiti + tricipiti ai cavi (carico leggero)</span><span>2–3 × 12 • Rip. 60"</span></li>
+            <li><span>Addominali (sollevamenti gambe / crunch)</span><span>Sempre alla fine • 3 serie</span></li>
+          </ul>
+        </div>
+
+        <div class="apple-card">
+          <div class="card-top">
+            <h3>3. Gambe</h3>
+            <span class="chip">Gambe • Fine: Addominali</span>
+          </div>
+          <ul class="step-rows">
+            <li><span>Cyclette 5' + mobilità anca e caviglie</span><span>Riscaldamento 8'</span></li>
+            <li><span>Leg press controllata (senza rimbalzo)</span><span>3 × 10–12 • Rip. 90"</span></li>
+            <li><span>Leg curl seduto o sdraiato</span><span>3 × 12 • Rip. 75"</span></li>
+            <li><span>Leg extension (carico leggero/moderato)</span><span>2–3 × 12–15 • Rip. 60"</span></li>
+            <li><span>Addominali (plank / ab wheel o crunch)</span><span>Sempre alla fine • 3 serie</span></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="sec sec-reveal t-piscina" id="piscina" data-search="piscina livelli 1 ora stile libero dorso rana delfino spalle">
+    <section class="sec sec-reveal t-piscina" id="piscina" data-search="piscina livelli 1 leggero 5 pesante 15% stile libero dorso rana riposo vasche riscaldamento defaticamento">
       <div class="topic-header">
         <div class="topic-title-wrap">
           <h2>Piscina</h2>
-          <span class="topic-rotator">5 livelli (~1 ora) // Stile libero • Dorso • Rana • Delfino</span>
+          <span class="topic-rotator">Livello 1 leggero → Livello 5 pesante (+15%) // Riposo, vasche, riscaldamento &amp; defaticamento</span>
         </div>
         <span class="topic-dot-tag">Vasca</span>
       </div>
 
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-piscina);"></div>
-        <div class="media-overlay"></div>
-        <div class="media-caption">Progressione 5 livelli • ~60 minuti</div>
       </div>
 
       <div class="apple-card">
         <div class="card-top">
-          <h3>Seleziona livello vasca</h3>
-          <span class="chip" id="pool-chip">Livello 1 / 5</span>
+          <h3>Seleziona livello vasca (1 leggero → 5 pesante)</h3>
+          <span class="chip" id="pool-chip">Livello 1 / 5 • Leggero (+15%)</span>
         </div>
         <div class="lvl-row" id="pool-levels">
-          <button class="lvl-pill active" data-lvl="1">Livello 1</button>
+          <button class="lvl-pill active" data-lvl="1">Livello 1 (Leggero)</button>
           <button class="lvl-pill" data-lvl="2">Livello 2</button>
           <button class="lvl-pill" data-lvl="3">Livello 3</button>
           <button class="lvl-pill" data-lvl="4">Livello 4</button>
-          <button class="lvl-pill" data-lvl="5">Livello 5</button>
+          <button class="lvl-pill" data-lvl="5">Livello 5 (Pesante)</button>
         </div>
-        <div id="pool-output" style="display:flex; flex-direction:column; gap:6px; font-size:0.9rem; color:var(--muted);"></div>
+        <div id="pool-output" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </section>
 
-    <section class="sec sec-reveal t-cibo" id="cibo" data-search="cibo yogurt camomilla pranzo merenda cena settimana">
+    <section class="sec sec-reveal t-cibo" id="cibo" data-search="cibo yogurt pranzo cena pasta riso pollo carne rossa a fette verdure zucchine pomodorini broccoli spinaci">
       <div class="topic-header">
         <div class="topic-title-wrap">
           <h2>Cibo</h2>
-          <span class="topic-rotator">Mattina: Yogurt // Sera: Camomilla</span>
+          <span class="topic-rotator" id="cibo-rotator">Giorno per giorno</span>
         </div>
         <span class="topic-dot-tag">Alimentazione</span>
       </div>
 
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-cibo);"></div>
-        <div class="media-overlay"></div>
-        <div class="media-caption">Rotazione settimanale pasti • Yogurt &amp; Camomilla</div>
       </div>
 
-      <div class="apple-card">
-        <div class="card-top">
-          <h3 id="cibo-title">Rotazione Settimanale #1</h3>
-          <div class="cibo-actions">
-            <button type="button" class="cibo-filter-btn active" id="cibo-ritual-btn" title="Evidenzia routine mattina/sera">Routine Yogurt &amp; Camomilla</button>
-            <button class="refresh-circle" id="cibo-refresh" title="Rigenera settimana" aria-label="Rigenera settimana">↻</button>
-          </div>
+      <div class="pano-controls">
+        <div class="pano-btn-group">
+          <button type="button" class="pano-nav-btn" id="cibo-prev">← Giorno precedente</button>
+          <button type="button" class="pano-nav-btn" id="cibo-next">Giorno successivo →</button>
         </div>
-        <div class="meals-grid" id="cibo-grid"></div>
+        <span class="pano-hint" id="cibo-hint">60 kg • 170 cm • 21 anni</span>
       </div>
+
+      <div class="cibo-stage" id="cibo-track" aria-label="Piano cibo giorno per giorno"></div>
     </section>
 
     <section class="sec sec-reveal t-lavoro" id="lavoro" data-search="lavoro turni dicembre 17/21 10/14 11:30/15:30 libero">
       <div class="topic-header">
         <div class="topic-title-wrap">
           <h2>Lavoro</h2>
-          <span class="topic-rotator">Turni &amp; date // Calendario scorrevole</span>
+          <span class="topic-rotator" id="lavoro-rotator">Turni &amp; date</span>
         </div>
         <span class="topic-dot-tag">Turni</span>
       </div>
 
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-lavoro);"></div>
-        <div class="media-overlay"></div>
-        <div class="media-caption">Calendario turni &amp; giorni liberi</div>
       </div>
 
-      <div class="h-track" id="lavoro-track"></div>
+      <div class="pano-controls">
+        <div class="pano-btn-group">
+          <button type="button" class="pano-nav-btn" id="lavoro-prev">← Giorno precedente</button>
+          <button type="button" class="pano-nav-btn" id="lavoro-next">Giorno successivo →</button>
+        </div>
+        <span class="pano-hint" id="lavoro-hint">Giorno al centro</span>
+      </div>
+
+      <div class="lavoro-stage" id="lavoro-track" aria-label="Turni di lavoro in scorrimento continuo"></div>
     </section>
 
     <section class="sec sec-reveal t-uni" id="universita" data-search="universita unict economia aziendale management brand management retail risorse umane diritto tributario obiettivi esami">
@@ -1219,30 +1242,28 @@
 
       <div class="media-strip">
         <div class="media-bg" style="background-image: var(--img-uni);"></div>
-        <div class="media-overlay"></div>
-        <div class="media-caption">Orari lezioni, portale UniCT, obiettivi &amp; note</div>
       </div>
 
       <div class="uni-grid">
         <div class="uni-box">
-          <small>Lunedì</small>
-          <h3>10:00–12:00 • Retail Management</h3>
-          <p>Aula AMPS • 14:30–16:30: Brand Management (Aula 1 + Teams) / Diritto Tributario (Aula AMPS + Teams)</p>
+          <h3>Lunedì</h3>
+          <div class="uni-lesson-line">10:00–12:00: Retail Management</div>
+          <div class="uni-lesson-line">14:30–16:30: Brand Management / Diritto Tributario</div>
         </div>
         <div class="uni-box">
-          <small>Martedì</small>
-          <h3>14:30–16:30 • Brand Management &amp; Retail Management</h3>
-          <p>16:30–18:30: Management delle Risorse Umane</p>
+          <h3>Martedì</h3>
+          <div class="uni-lesson-line">14:30–16:30: Brand Management / Retail Management</div>
+          <div class="uni-lesson-line">16:30–18:30: Management delle Risorse Umane</div>
         </div>
         <div class="uni-box">
-          <small>Mercoledì</small>
-          <h3>12:00–14:00 • Diritto Tributario (Aula 4 + Teams)</h3>
-          <p>14:30–16:30: Retail Management (Aula AMPS) &amp; Brand Management • 16:30–18:30: Management delle Risorse Umane</p>
+          <h3>Mercoledì</h3>
+          <div class="uni-lesson-line">12:00–14:00: Diritto Tributario</div>
+          <div class="uni-lesson-line">14:30–16:30: Retail Management / Brand Management</div>
+          <div class="uni-lesson-line">16:30–18:30: Management delle Risorse Umane</div>
         </div>
         <div class="uni-box">
-          <small>Giovedì</small>
-          <h3>08:00–10:00 • Management delle Risorse Umane</h3>
-          <p>Aula 1 + Teams • Materie: Brand Management, Retail Management, Management delle Risorse Umane, Diritto Tributario</p>
+          <h3>Giovedì</h3>
+          <div class="uni-lesson-line">08:00–10:00: Management delle Risorse Umane</div>
         </div>
       </div>
 
@@ -1279,20 +1300,8 @@
       </div>
 
       <div class="notes-dock" id="notes-bottom">
-        <div class="notes-head">
-          <span>
-            Note
-            <span class="notes-dots" aria-hidden="true">
-              <i style="background:#0066ff;"></i>
-              <i style="background:#8b2cf5;"></i>
-              <i style="background:#ff2456;"></i>
-              <i style="background:#10b94b;"></i>
-            </span>
-          </span>
-          <span style="font-size:0.78rem; color:var(--muted);">Appunti rapidi salvati nel browser</span>
-        </div>
         <form class="notes-bar" id="notes-form">
-          <input id="notes-input" type="text" placeholder="Scrivi qui cosa vuoi annotare o aggiornare..." required />
+          <input id="notes-input" type="text" placeholder="Scrivi qui..." required />
           <button type="submit">Salva</button>
         </form>
         <div class="notes-list" id="notes-list"></div>
@@ -1305,6 +1314,23 @@
     /* Font e layout cachati per evitare getComputedStyle nei frame */
     let cachedFontFamily = getComputedStyle(document.body).fontFamily;
     let isMobileCache = window.innerWidth <= 640;
+
+    /* Nascondi data e orologio appena si esce dalla schermata con il sistema solare */
+    const solarHeroEl = document.getElementById("solar-hero");
+    function updateHeroClockVisibility() {
+      const rect = solarHeroEl.getBoundingClientRect();
+      const onHero = rect.bottom > 80;
+      document.body.classList.toggle("scrolled-past-hero", !onHero);
+    }
+
+    /* Nascondi la casetta in basso a destra quando si scrive nelle note */
+    const notesInputEl = document.getElementById("notes-input");
+    notesInputEl.addEventListener("focus", () => {
+      document.body.classList.add("notes-typing");
+    });
+    notesInputEl.addEventListener("blur", () => {
+      document.body.classList.remove("notes-typing");
+    });
 
     /* Orologio minimale analogico in alto a destra + giorno corrente + ora digitale al click */
     const clockCanvas = document.getElementById("analog-clock-canvas");
@@ -1398,19 +1424,19 @@
     requestAnimationFrame(drawAnalogClock);
 
     const GIORNI = [
-      { giorno: "1 dicembre", wd: "Martedì", lavoro: "Da definire", piscina: "1h livello base", palestra: "Giorno B", uni: "14:30–16:30 Brand/Retail • 16:30–18:30 Risorse Umane" },
-      { giorno: "2 dicembre", wd: "Mercoledì", lavoro: "Da definire", piscina: "1h sciolto", palestra: "Recupero / mobilità", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
-      { giorno: "3 dicembre", wd: "Giovedì", lavoro: "Gestione giornata", piscina: "1h livello 1–2", palestra: "Giorno A / mobilità", uni: "08:00–10:00 Management delle Risorse Umane (Aula 1 + Teams)" },
-      { giorno: "4 dicembre", wd: "Venerdì", lavoro: "17:00 – 21:00", piscina: "1h mattina (opzione)", palestra: "Giorno B", uni: "Studio autonomo" },
-      { giorno: "5 dicembre", wd: "Sabato", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Giorno A", uni: "Ripasso / organizzazione" },
-      { giorno: "6 dicembre", wd: "Domenica", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Mobilità leggera", uni: "Pianificazione" },
-      { giorno: "7 dicembre", wd: "Lunedì", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Giorno A", uni: "10:00 Retail • 14:30 Brand / Tributario" },
-      { giorno: "8 dicembre", wd: "Martedì", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Giorno B", uni: "14:30 Brand/Retail • 16:30 Risorse Umane" },
-      { giorno: "9 dicembre", wd: "Mercoledì", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Giorno A", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
-      { giorno: "10 dicembre", wd: "Giovedì", lavoro: "Libero", piscina: "1h ritmo medio", palestra: "Giorno B", uni: "08:00–10:00 Management delle Risorse Umane" },
-      { giorno: "11 dicembre", wd: "Venerdì", lavoro: "Libero", piscina: "1h ritmo medio", palestra: "Giorno A", uni: "Studio / esercitazioni" },
-      { giorno: "12 dicembre", wd: "Sabato", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Giorno B", uni: "Ripasso" },
-      { giorno: "13 dicembre", wd: "Domenica", lavoro: "11:30 – 15:30", piscina: "1h sera / recupero", palestra: "Mobilità leggera", uni: "Pianificazione" }
+      { giorno: "1 dicembre", wd: "Martedì", lavoro: "Da definire", piscina: "1h livello base", palestra: "Spinta & Spalle", uni: "14:30–16:30 Brand/Retail • 16:30–18:30 Risorse Umane" },
+      { giorno: "2 dicembre", wd: "Mercoledì", lavoro: "Da definire", piscina: "1h sciolto", palestra: "Gambe", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
+      { giorno: "3 dicembre", wd: "Giovedì", lavoro: "Gestione giornata", piscina: "1h livello 1–2", palestra: "Schiena & Tirate", uni: "08:00–10:00 Management delle Risorse Umane (Aula 1 + Teams)" },
+      { giorno: "4 dicembre", wd: "Venerdì", lavoro: "17:00 – 21:00", piscina: "1h mattina (opzione)", palestra: "Spinta & Spalle", uni: "Studio autonomo" },
+      { giorno: "5 dicembre", wd: "Sabato", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Gambe", uni: "Ripasso / organizzazione" },
+      { giorno: "6 dicembre", wd: "Domenica", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Schiena & Tirate", uni: "Pianificazione" },
+      { giorno: "7 dicembre", wd: "Lunedì", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Spinta & Spalle", uni: "10:00 Retail • 14:30 Brand / Tributario" },
+      { giorno: "8 dicembre", wd: "Martedì", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Gambe", uni: "14:30 Brand/Retail • 16:30 Risorse Umane" },
+      { giorno: "9 dicembre", wd: "Mercoledì", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Schiena & Tirate", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
+      { giorno: "10 dicembre", wd: "Giovedì", lavoro: "Libero", piscina: "1h ritmo medio", palestra: "Spinta & Spalle", uni: "08:00–10:00 Management delle Risorse Umane" },
+      { giorno: "11 dicembre", wd: "Venerdì", lavoro: "Libero", piscina: "1h ritmo medio", palestra: "Gambe", uni: "Studio / esercitazioni" },
+      { giorno: "12 dicembre", wd: "Sabato", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Schiena & Tirate", uni: "Ripasso" },
+      { giorno: "13 dicembre", wd: "Domenica", lavoro: "11:30 – 15:30", piscina: "1h sera / recupero", palestra: "Mobilità / addominali", uni: "Pianificazione" }
     ];
 
     function getDeviceDayIndex() {
@@ -2220,6 +2246,7 @@
     const revealBgs = revealSections.map(sec => sec.querySelector(".media-bg"));
 
     function updateParallax() {
+      updateHeroClockVisibility();
       const vh = window.innerHeight || 800;
       revealSections.forEach((sec, idx) => {
         const rect = sec.getBoundingClientRect();
@@ -2255,53 +2282,182 @@
       window.addEventListener("resize", onScroll, { passive: true });
     }
 
+    /* Carosello Lavoro: giorno centrale senza sfondo sfocato e con giorni prima e dopo ben visibili */
     function renderLavoro() {
-      document.getElementById("lavoro-track").innerHTML = GIORNI.map(d => {
+      const stage = document.getElementById("lavoro-track");
+      const hint = document.getElementById("lavoro-hint");
+      const rotator = document.getElementById("lavoro-rotator");
+      const prevBtn = document.getElementById("lavoro-prev");
+      const nextBtn = document.getElementById("lavoro-next");
+      const count = GIORNI.length;
+
+      const startIdx = getDeviceDayIndex();
+      let pos = startIdx;
+      let targetPos = startIdx;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartPos = 0;
+      let movedDuringDrag = false;
+      let lastReportedIdx = -1;
+
+      stage.innerHTML = GIORNI.map((d, idx) => {
         const free = d.lavoro.toLowerCase() === "libero";
         return `
-          <div class="snap-card" style="border-left:4px solid var(--c-lavoro); background:${free ? "var(--c-lavoro-soft)" : "var(--card)"};">
-            <div style="font-size:0.74rem; font-weight:700; color:var(--muted);">${d.giorno} • ${d.wd}</div>
-            <div style="font-size:0.98rem; font-weight:800; color:var(--ink); margin-top:4px;">${d.lavoro}</div>
-          </div>
+          <article class="lavoro-card" data-idx="${idx}" style="border-left:${free ? "4px solid var(--c-lavoro)" : "1px solid var(--line-strong)"};">
+            <div style="font-size:0.76rem; font-weight:700; color:var(--muted);">${d.giorno} • ${d.wd}</div>
+            <div style="font-size:1.12rem; font-weight:800; color:var(--ink); margin-top:4px;">${d.lavoro}</div>
+          </article>
         `;
       }).join("");
+
+      const cards = Array.from(stage.querySelectorAll(".lavoro-card"));
+
+      function updateLayout() {
+        const w = stage.clientWidth || 900;
+        const sideOffset = Math.min(265, w * 0.34);
+
+        cards.forEach((card, i) => {
+          const delta = mod(i - pos + count * 0.5, count) - count * 0.5;
+          const absD = Math.abs(delta);
+
+          if (absD > 2.2) {
+            card.style.opacity = "0";
+            card.style.pointerEvents = "none";
+            card.style.zIndex = "1";
+            card.style.transform = "translate3d(-50%, -50%, 0) scale(0.75)";
+            return;
+          }
+
+          const isCenter = absD < 0.35;
+          const x = delta * sideOffset;
+          const scale = Math.max(0.76, 1 - absD * 0.18);
+          const opacity = Math.max(0.72, 1 - absD * 0.16);
+          const zIndex = Math.round(40 - absD * 14);
+
+          card.style.opacity = opacity.toFixed(3);
+          card.style.zIndex = String(zIndex);
+          card.style.pointerEvents = absD < 1.35 ? "auto" : "none";
+          card.style.filter = "none";
+          card.style.boxShadow = isCenter
+            ? "0 12px 28px rgba(16, 185, 75, 0.14)"
+            : "0 4px 12px rgba(15, 19, 26, 0.05)";
+          card.style.transform = `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)})`;
+        });
+
+        const activeIdx = mod(Math.round(pos), count);
+        if (activeIdx !== lastReportedIdx) {
+          lastReportedIdx = activeIdx;
+          const activeDay = GIORNI[activeIdx];
+          hint.textContent = `${activeDay.giorno} (${activeDay.wd})`;
+          rotator.textContent = `${activeDay.giorno} // ${activeDay.lavoro}`;
+        }
+      }
+
+      let prevFrame = performance.now();
+      function animate(now) {
+        const frameFactor = Math.min(2.2, Math.max(0.4, (now - prevFrame) / 16.666));
+        prevFrame = now;
+
+        if (!isDragging) {
+          const alpha = 1 - Math.pow(1 - 0.14, frameFactor);
+          pos += (targetPos - pos) * alpha;
+          if (Math.abs(targetPos - pos) < 0.0005) pos = targetPos;
+        }
+        updateLayout();
+        requestAnimationFrame(animate);
+      }
+
+      prevBtn.addEventListener("click", () => { targetPos -= 1; });
+      nextBtn.addEventListener("click", () => { targetPos += 1; });
+
+      stage.addEventListener("pointerdown", e => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        isDragging = true;
+        movedDuringDrag = false;
+        dragStartX = e.clientX;
+        dragStartPos = pos;
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener("pointermove", e => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 5) movedDuringDrag = true;
+        const stepPx = Math.min(240, (stage.clientWidth || 900) * 0.28);
+        pos = dragStartPos - dx / stepPx;
+        targetPos = pos;
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+        targetPos = Math.round(pos);
+      }
+
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      cards.forEach((card, i) => {
+        card.addEventListener("click", () => {
+          if (movedDuringDrag) return;
+          const diff = mod(i - pos + count * 0.5, count) - count * 0.5;
+          targetPos = pos + diff;
+        });
+      });
+
+      window.addEventListener("resize", updateLayout, { passive: true });
+      updateLayout();
+      requestAnimationFrame(animate);
     }
 
+    /* Piscina: 1 = più leggero, 5 = più pesante (+15% rispetto al ciclo precedente, zero delfino) */
     const LIVELLI_PISCINA = {
       1: {
-        titolo: "Livello 1 (~60 min) — Ambientamento",
-        testo: "10' riscaldamento (dorso sciolto + rana lenta) • 20' stile libero facile con pause al muretto • 15' dorso e rana alternati • 10' scivolamenti e galleggiamento • 5' defaticamento.",
-        spalle: "Ritmo tranquillo per ambientare le spalle e l'ora in acqua."
+        titolo: "Livello 1 (~60 min) — Più Leggero (+15%)",
+        tag: "Leggero (+15%)",
+        riscaldamento: "10 min: mobilità dolce delle spalle a bordo vasca + 4 vasche sciolte (2 dorso, 2 rana o stile libero) fermandoti ogni 2 vasche per 40–45\".",
+        lavoro: "Fai 2 giri di: 2–3 vasche stile libero comode (1' di riposo tra i tratti) + 6–7 vasche tra dorso e rana (pausa di 45\" ogni 2 vasche) + 1'30\" di recupero tra i due giri.",
+        defaticamento: "6–8 min: 2 vasche molto sciolte a dorso o rana + stretching leggero di collo, spalle e schiena."
       },
       2: {
-        titolo: "Livello 2 (~60 min) — Presa d'Acqua & Spalle",
-        testo: "10' riscaldamento misto • 22' stile libero costante • 15' dorso e rana • 8' delfino leggero a brevi tratti (15m alternati a stile) • 5' scioglimento.",
-        spalle: "Piccoli tratti di delfino controllato per attivare il cingolo scapolare."
+        titolo: "Livello 2 (~60 min) — Leggero-Medio (+15%)",
+        tag: "Leggero-Medio (+15%)",
+        riscaldamento: "10 min: circoli e attivazione spalle + 4 vasche facili (stile libero e dorso) con 35–40\" di pausa ogni 2 vasche.",
+        lavoro: "Fai 2 giri di: 3 vasche stile libero controllate (55\" di riposo tra i tratti) + 7 vasche tra dorso e rana (pausa di 40\" ogni 2 vasche) + 1'30\" di recupero tra i giri.",
+        defaticamento: "6–8 min: 2 vasche lente a dorso e rana + respirazione calma a bordo vasca."
       },
       3: {
-        titolo: "Livello 3 (~60 min) — Ritmo Variato",
-        testo: "10' riscaldamento • 24' stile libero a ritmo medio • 14' dorso e rana a blocchi • 7' delfino leggero frazionato • 5' defaticamento.",
-        spalle: "Equilibrio tra stili senza sovraccaricare la spalla."
+        titolo: "Livello 3 (~60 min) — Intermedio (+15%)",
+        tag: "Intermedio (+15%)",
+        riscaldamento: "10 min: mobilità spalle + 4 vasche progressive (2 stile libero, 2 dorso/rana) fermandoti ogni 2 vasche per 30–35\".",
+        lavoro: "Fai 2 giri di: 3–4 vasche stile libero costanti (50\" di riposo tra i tratti) + 7–8 vasche tra dorso e rana (pausa di 35\" ogni 2 vasche) + 1'30\" di recupero tra i giri.",
+        defaticamento: "6–8 min: 2 vasche sciolte a dorso o rana + allungamento leggero di spalle e dorsali."
       },
       4: {
-        titolo: "Livello 4 (~60 min) — Continuità",
-        testo: "10' riscaldamento • 26' stile libero e dorso alternati • 12' rana e stile • 7' delfino controllato • 5' scioglimento.",
-        spalle: "Tenuta sull'ora intera restando in margine di sicurezza."
+        titolo: "Livello 4 (~60 min) — Medio-Pesante (+15%)",
+        tag: "Medio-Pesante (+15%)",
+        riscaldamento: "10 min: attivazione spalle + 4 vasche in progressione (stile libero e dorso) fermandoti ogni 2 vasche per 25\".",
+        lavoro: "Fai 2 giri di: 4 vasche stile libero a ritmo medio-sostenuto (45\" di riposo tra i tratti) + 8 vasche tra dorso e rana (pausa di 30–35\" ogni 2 vasche) + 1'30\" di recupero tra i giri.",
+        defaticamento: "6–8 min: 2 vasche lente a dorso/rana per far scendere i battiti + scioglimento delle spalle."
       },
       5: {
-        titolo: "Livello 5 (~60 min) — Massimo del Ciclo",
-        testo: "10' riscaldamento • 28' stile libero e dorso con cambi di ritmo • 12' rana e stile • 6' delfino leggero • 4' defaticamento.",
-        spalle: "Più impegnativo rispetto al livello 1 ma calibrato per non arrivare distrutto."
+        titolo: "Livello 5 (~60 min) — Più Pesante del Ciclo (+15%)",
+        tag: "Più Pesante (+15%)",
+        riscaldamento: "10 min: riscaldamento completo spalle + 4 vasche graduali (stile libero, dorso e rana) con pause di 20\" ogni 2 vasche.",
+        lavoro: "Fai 2 giri di: 4–5 vasche stile libero a passo deciso con cambi di ritmo controllati (40–45\" di riposo) + 9 vasche tra dorso e rana (pausa di 30\" ogni 2–3 vasche) + 1'30\" di recupero tra i giri.",
+        defaticamento: "6–8 min: 2 vasche leggere a dorso/rana senza strappi + allungamento dolce di spalle, petto e schiena."
       }
     };
 
     function renderPiscina(lvl) {
       const item = LIVELLI_PISCINA[lvl];
-      document.getElementById("pool-chip").textContent = `Livello ${lvl} / 5 • ~1h`;
+      document.getElementById("pool-chip").textContent = `Livello ${lvl} / 5 • ${item.tag}`;
       document.getElementById("pool-output").innerHTML = `
         <strong style="color:var(--ink); font-size:0.98rem;">${item.titolo}</strong>
-        <span>${item.testo}</span>
-        <span><b style="color:var(--ink);">Spalle:</b> ${item.spalle}</span>
+        <div class="pool-box"><b>Riscaldamento:</b> ${item.riscaldamento}</div>
+        <div class="pool-box"><b>Vasche e riposi:</b> ${item.lavoro}</div>
+        <div class="pool-box"><b>Defaticamento:</b> ${item.defaticamento}</div>
       `;
     }
 
@@ -2313,65 +2469,266 @@
       renderPiscina(btn.dataset.lvl);
     });
 
-    const ROTAZIONI_CIBO = [
-      [
-        { giorno: "Lunedì", mattina: "Yogurt", pranzo: "Pasta (130 g) con tonno e pomodorini", merenda: "Frutta fresca + mandorle", cena: "Pollo alla piastra, verdure e pane", sera: "Camomilla" },
-        { giorno: "Martedì", mattina: "Yogurt", pranzo: "Riso (130 g) con zucchine e legumi", merenda: "Banana o mela", cena: "Merluzzo al forno, insalata e patate", sera: "Camomilla" },
-        { giorno: "Mercoledì", mattina: "Yogurt", pranzo: "Pasta (140 g) con verdure e ricotta", merenda: "Frutta secca o mela", cena: "Tacchino o uova, spinaci e pane", sera: "Camomilla" },
-        { giorno: "Giovedì", mattina: "Yogurt", pranzo: "Farro/orzo (130 g) con verdure grigliate", merenda: "Frutta di stagione", cena: "Pesce azzurro o carne bianca, verdure", sera: "Camomilla" },
-        { giorno: "Venerdì", mattina: "Yogurt", pranzo: "Pasta (130 g) con broccoli e olio a crudo", merenda: "Frutta fresca", cena: "Bistecca magra o pesce, contorno", sera: "Camomilla" },
-        { giorno: "Sabato", mattina: "Yogurt", pranzo: "Riso o pasta (150 g) con sugo semplice", merenda: "Frutta + noci", cena: "Seconda scelta proteica + verdure", sera: "Camomilla" },
-        { giorno: "Domenica", mattina: "Yogurt", pranzo: "Pasta (150–180 g a piacere) + verdure", merenda: "Frutta fresca", cena: "Zuppa o piatto leggero con proteine", sera: "Camomilla" }
-      ],
-      [
-        { giorno: "Lunedì", mattina: "Yogurt", pranzo: "Riso basmati (130 g) con pollo e verdure", merenda: "Mela + mandorle", cena: "Orata o platessa, bietole e pane", sera: "Camomilla" },
-        { giorno: "Martedì", mattina: "Yogurt", pranzo: "Pasta (130 g) con ceci o lenticchie", merenda: "Pera o kiwi", cena: "Frittata al forno, insalata e patate", sera: "Camomilla" },
-        { giorno: "Mercoledì", mattina: "Yogurt", pranzo: "Riso (130 g) con tonno e olive", merenda: "Frutta + noci", cena: "Tacchino ai ferri, verdure e pane", sera: "Camomilla" },
-        { giorno: "Giovedì", mattina: "Yogurt", pranzo: "Pasta (140 g) con melanzane/peperoni", merenda: "Arancia o banana", cena: "Pesce bianco, spinaci e patate", sera: "Camomilla" },
-        { giorno: "Venerdì", mattina: "Yogurt", pranzo: "Riso (130 g) con funghi e prezzemolo", merenda: "Frutta fresca", cena: "Pollo o tacchino, verdure grigliate", sera: "Camomilla" },
-        { giorno: "Sabato", mattina: "Yogurt", pranzo: "Pasta (150 g) al pomodoro e basilico", merenda: "Frutta di stagione", cena: "Pesce o uova, verdure cotte", sera: "Camomilla" },
-        { giorno: "Domenica", mattina: "Yogurt", pranzo: "Pasta (150–180 g a piacere) + contorno", merenda: "Frutta fresca", cena: "Vellutata/minestrone + fonte proteica", sera: "Camomilla" }
-      ]
+    /* Piano cibo giorno per giorno (60 kg, 170 cm, 21 anni, piscina 2-3x, palestra 2-3x, 4h lavoro + uni) */
+    const PIANO_CIBO_GIORNI = [
+      {
+        giorno: "Lunedì",
+        pranzoVarianti: [
+          "Pasta (100 g) con pomodorini e basilico + zucchine e melanzane grigliate",
+          "Pasta (100 g) con tonno e pomodorini + broccoli al vapore e insalata verde",
+          "Pasta (100 g) con zucchine a rondelle + spinaci saltati leggeri"
+        ],
+        cenaVarianti: [
+          "Pollo alla piastra (160 g) + bietole e carote lesse",
+          "Carne rossa magra a fette (150 g) alla piastra + zucchine grigliate e rucola",
+          "Pollo alle erbe (160 g) + pomodori, cetrioli e lattuga"
+        ]
+      },
+      {
+        giorno: "Martedì",
+        pranzoVarianti: [
+          "Riso (100 g) con piselli (110 g) + zucchine e carote",
+          "Riso (100 g) con pollo (130 g) + broccoli e pomodorini",
+          "Riso (100 g) con piselli (110 g) + spinaci e finocchi"
+        ],
+        cenaVarianti: [
+          "Insalata mista (lattuga, pomodori, cetrioli) con tonno o uova + pane (50 g)",
+          "Carne rossa a fette (150 g) + insalata verde, pomodorini e ravanelli",
+          "Insalata grande con legumi (ceci/fagioli 100 g) + zucchine e carote grattugiate"
+        ]
+      },
+      {
+        giorno: "Mercoledì",
+        pranzoVarianti: [
+          "Pasta (100 g) con broccoli + melanzane e pomodorini",
+          "Pasta (100 g) con zucchine e menta + insalata mista",
+          "Pasta (100 g) con tonno e pomodorini + bietole o spinaci"
+        ],
+        cenaVarianti: [
+          "Carne rossa a fette (150 g) + broccoli o cavolfiore al vapore",
+          "Pollo al limone (160 g) + zucchine e peperoni grigliati",
+          "Carne rossa magra a fette (150 g) + insalata mista e finocchi"
+        ]
+      },
+      {
+        giorno: "Giovedì",
+        pranzoVarianti: [
+          "Insalata mista (lattuga, carote, pomodori) con pollo (140 g) + pane (50 g)",
+          "Insalata verde e cetrioli con tonno o uova + pane (50 g)",
+          "Insalata croccante (radicchio, lattuga, pomodorini) con legumi (100 g) + pane (50 g)"
+        ],
+        cenaVarianti: [
+          "Riso (90 g) con piselli (110 g) + zucchine e spinaci",
+          "Riso (90 g) con pollo (150 g) + carote e fagiolini",
+          "Riso (90 g) con piselli (110 g) + pomodorini e rucola"
+        ]
+      },
+      {
+        giorno: "Venerdì",
+        pranzoVarianti: [
+          "Pasta (100 g) con pomodorini e basilico + zucchine trifolate leggere",
+          "Pasta (100 g) con tonno + melanzane e pomodori",
+          "Pasta (100 g) con broccoli + insalata verde e carote"
+        ],
+        cenaVarianti: [
+          "Pollo (160 g) + spinaci e zucchine",
+          "Carne rossa a fette (150 g) + bietole e pomodori",
+          "Pollo alle spezie dolci (160 g) + lattuga, cetrioli e carote"
+        ]
+      },
+      {
+        giorno: "Sabato",
+        pranzoVarianti: [
+          "Riso (100 g) con piselli (110 g) + zucchine e pomodorini",
+          "Riso (100 g) con pollo (140 g) + broccoli e carote",
+          "Riso (100 g) con piselli (110 g) + spinaci e finocchi"
+        ],
+        cenaVarianti: [
+          "Carne rossa a fette (150 g) + lattuga, pomodori e cetrioli",
+          "Insalata mista con tonno o pollo (140 g) + carote e ravanelli",
+          "Insalata grande con uova o legumi + zucchine e rucola"
+        ]
+      },
+      {
+        giorno: "Domenica",
+        pranzoVarianti: [
+          "Pollo (160 g) con riso (80 g) + zucchine e pomodorini",
+          "Carne rossa a fette (150 g) con riso (80 g) + broccoli e carote",
+          "Pollo (160 g) con riso (80 g) + spinaci e insalata mista"
+        ],
+        cenaVarianti: [
+          "Pasta (90 g) con pomodorini e basilico + zucchine o melanzane",
+          "Pasta (90 g) con tonno + insalata verde e cetrioli",
+          "Insalata mista (lattuga, pomodori, carote, finocchi) con pollo o tonno"
+        ]
+      }
     ];
 
-    let idxCibo = 0;
-    let highlightRitual = true;
+    function renderCiboCarousel() {
+      const stage = document.getElementById("cibo-track");
+      const hint = document.getElementById("cibo-hint");
+      const rotator = document.getElementById("cibo-rotator");
+      const prevBtn = document.getElementById("cibo-prev");
+      const nextBtn = document.getElementById("cibo-next");
+      const count = PIANO_CIBO_GIORNI.length;
 
-    function renderCibo() {
-      const giorni = ROTAZIONI_CIBO[idxCibo];
-      const cls = highlightRitual ? "ritual-highlight" : "";
-      document.getElementById("cibo-title").textContent = `Rotazione Settimanale #${idxCibo + 1}`;
-      document.getElementById("cibo-grid").innerHTML = giorni.map(d => `
-        <div class="meal-tile">
-          <strong>${d.giorno}</strong>
-          <span class="${cls}"><b>Mattina:</b> ${d.mattina}</span>
-          <span><b>Pranzo:</b> ${d.pranzo}</span>
-          <span><b>Merenda:</b> ${d.merenda}</span>
-          <span><b>Cena:</b> ${d.cena}</span>
-          <span class="${cls}"><b>Sera:</b> ${d.sera}</span>
-        </div>
+      const todayWd = new Date().getDay();
+      const startIdx = todayWd === 0 ? 6 : todayWd - 1;
+      const variantIdx = PIANO_CIBO_GIORNI.map(() => 0);
+
+      let pos = startIdx;
+      let targetPos = startIdx;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartPos = 0;
+      let movedDuringDrag = false;
+      let lastReportedIdx = -1;
+
+      function buildCardInner(d, idx) {
+        const v = variantIdx[idx] % d.pranzoVarianti.length;
+        const pranzo = d.pranzoVarianti[v];
+        const cena = d.cenaVarianti[v % d.cenaVarianti.length];
+        return `
+          <div class="cibo-card-top">
+            <strong class="cibo-card-title">${d.giorno}</strong>
+            <button type="button" class="refresh-circle cibo-reload-btn" data-day-idx="${idx}" title="Cambia variante e verdure" aria-label="Cambia variante e verdure">↻</button>
+          </div>
+          <div class="cibo-meal-list">
+            <div class="cibo-meal-row"><b>Mattina:</b> Yogurt</div>
+            <div class="cibo-meal-row"><b>Pranzo:</b> ${pranzo}</div>
+            <div class="cibo-meal-row"><b>Cena:</b> ${cena}</div>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = PIANO_CIBO_GIORNI.map((d, idx) => `
+        <article class="cibo-card" data-idx="${idx}">${buildCardInner(d, idx)}</article>
       `).join("");
+
+      const cards = Array.from(stage.querySelectorAll(".cibo-card"));
+
+      stage.addEventListener("click", e => {
+        const btn = e.target.closest(".cibo-reload-btn");
+        if (!btn) return;
+        e.stopPropagation();
+        const dayIdx = Number(btn.dataset.dayIdx);
+        variantIdx[dayIdx] = (variantIdx[dayIdx] + 1) % PIANO_CIBO_GIORNI[dayIdx].pranzoVarianti.length;
+        cards[dayIdx].innerHTML = buildCardInner(PIANO_CIBO_GIORNI[dayIdx], dayIdx);
+      });
+
+      function updateLayout() {
+        const w = stage.clientWidth || 900;
+        const sideOffset = Math.min(280, w * 0.34);
+
+        cards.forEach((card, i) => {
+          const delta = mod(i - pos + count * 0.5, count) - count * 0.5;
+          const absD = Math.abs(delta);
+
+          if (absD > 2.2) {
+            card.style.opacity = "0";
+            card.style.pointerEvents = "none";
+            card.style.zIndex = "1";
+            card.style.transform = "translate3d(-50%, -50%, 0) scale(0.65)";
+            return;
+          }
+
+          const isCenter = absD < 0.35;
+          const x = delta * sideOffset;
+          const scale = Math.max(0.68, 1 - absD * 0.24);
+          const opacity = Math.max(0.24, 1 - absD * 0.46);
+          const zIndex = Math.round(40 - absD * 14);
+          const blurPx = Math.min(2.2, absD * 1.15);
+
+          card.style.opacity = opacity.toFixed(3);
+          card.style.zIndex = String(zIndex);
+          card.style.pointerEvents = absD < 1.35 ? "auto" : "none";
+          card.style.filter = absD > 0.06 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+          card.style.boxShadow = isCenter
+            ? "0 14px 32px rgba(255, 140, 0, 0.14)"
+            : "0 4px 12px rgba(15, 19, 26, 0.04)";
+          card.style.background = isCenter ? "#ffffff" : "#f8f9fb";
+          card.style.transform = `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)})`;
+        });
+
+        const activeIdx = mod(Math.round(pos), count);
+        if (activeIdx !== lastReportedIdx) {
+          lastReportedIdx = activeIdx;
+          const activeDay = PIANO_CIBO_GIORNI[activeIdx];
+          rotator.textContent = activeDay.giorno;
+          hint.textContent = `${activeDay.giorno} • 60 kg • 170 cm`;
+        }
+      }
+
+      let prevFrame = performance.now();
+      function animate(now) {
+        const frameFactor = Math.min(2.2, Math.max(0.4, (now - prevFrame) / 16.666));
+        prevFrame = now;
+
+        if (!isDragging) {
+          const alpha = 1 - Math.pow(1 - 0.14, frameFactor);
+          pos += (targetPos - pos) * alpha;
+          if (Math.abs(targetPos - pos) < 0.0005) pos = targetPos;
+        }
+        updateLayout();
+        requestAnimationFrame(animate);
+      }
+
+      prevBtn.addEventListener("click", () => { targetPos -= 1; });
+      nextBtn.addEventListener("click", () => { targetPos += 1; });
+
+      stage.addEventListener("pointerdown", e => {
+        if (e.target.closest(".cibo-reload-btn")) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        isDragging = true;
+        movedDuringDrag = false;
+        dragStartX = e.clientX;
+        dragStartPos = pos;
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener("pointermove", e => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 5) movedDuringDrag = true;
+        const stepPx = Math.min(250, (stage.clientWidth || 900) * 0.28);
+        pos = dragStartPos - dx / stepPx;
+        targetPos = pos;
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+        targetPos = Math.round(pos);
+      }
+
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      cards.forEach((card, i) => {
+        card.addEventListener("click", () => {
+          if (movedDuringDrag) return;
+          const diff = mod(i - pos + count * 0.5, count) - count * 0.5;
+          targetPos = pos + diff;
+        });
+      });
+
+      window.addEventListener("resize", updateLayout, { passive: true });
+      updateLayout();
+      requestAnimationFrame(animate);
     }
 
-    document.getElementById("cibo-refresh").addEventListener("click", () => {
-      idxCibo = (idxCibo + 1) % ROTAZIONI_CIBO.length;
-      renderCibo();
-    });
-
-    const ciboRitualBtn = document.getElementById("cibo-ritual-btn");
-    ciboRitualBtn.addEventListener("click", () => {
-      highlightRitual = !highlightRitual;
-      ciboRitualBtn.classList.toggle("active", highlightRitual);
-      renderCibo();
-    });
-
     const palestraRot = document.getElementById("palestra-rotator");
-    const palestraSteps = ["Giorno A // Carichi leggeri", "Giorno B // Carichi leggeri"];
+    const palestraSteps = [
+      "1. Schiena & Tirate // Fine: Addominali",
+      "2. Spinta & Spalle Protette // Fine: Addominali",
+      "3. Gambe // Fine: Addominali"
+    ];
     let pIdx = 0;
     setInterval(() => {
       pIdx = (pIdx + 1) % palestraSteps.length;
       palestraRot.textContent = palestraSteps[pIdx];
-    }, 2600);
+    }, 2800);
 
     const UNI_GOAL_KEY = "alemau_panoramica_uni_goals_v1";
     const UNI_GOAL_TOTAL = 23;
@@ -2416,7 +2773,7 @@
       const items = readNotes();
       notesListEl.innerHTML = items.map(it => `
         <div class="notes-item">
-          <span><b>Nota:</b> ${escapeHtml(it.text)}</span>
+          <span>${escapeHtml(it.text)}</span>
           <button type="button" class="del-note" data-id="${it.id}" title="Elimina">✕</button>
         </div>
       `).join("");
@@ -2432,13 +2789,12 @@
 
     document.getElementById("notes-form").addEventListener("submit", e => {
       e.preventDefault();
-      const inp = document.getElementById("notes-input");
-      const val = inp.value.trim();
+      const val = notesInputEl.value.trim();
       if (!val) return;
       const items = readNotes();
       items.unshift({ id: Date.now(), text: val });
       writeNotes(items);
-      inp.value = "";
+      notesInputEl.value = "";
       renderNotes();
     });
 
@@ -2458,7 +2814,7 @@
     initSectionReveal();
     renderLavoro();
     renderPiscina(1);
-    renderCibo();
+    renderCiboCarousel();
     renderUniGoal();
     renderNotes();
     updateParallax();
