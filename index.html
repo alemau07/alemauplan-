@@ -1,2823 +1,811 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>alemau.panoramica — Sistema 3D &amp; Satellite</title>
-  <style>
-    :root {
-      --img-palestra: url('img/imagine 1.png');
-      --img-piscina: url('img/suca5.jpg');
-      --img-cibo: url('img/imagine 6.jpg');
-      --img-lavoro: url('img/a7.jpg');
-      --img-uni: url('img/a8.jpg');
-
-      --bg: #ffffff;
-      --surface: #f3f5f8;
-      --surface-alt: #e8ecf2;
-      --card: #ffffff;
-      --ink: #0f131a;
-      --muted: #555e70;
-      --line: #dfe4ec;
-      --line-strong: #c2cad6;
-
-      --c-home: #0066ff;
-      --c-home-soft: rgba(0, 102, 255, 0.12);
-
-      --c-palestra: #ff2456;
-      --c-palestra-soft: rgba(255, 36, 86, 0.12);
-
-      --c-piscina: #0099ff;
-      --c-piscina-soft: rgba(0, 153, 255, 0.12);
-
-      --c-cibo: #ff8c00;
-      --c-cibo-soft: rgba(255, 140, 0, 0.13);
-
-      --c-lavoro: #10b94b;
-      --c-lavoro-soft: rgba(16, 185, 75, 0.12);
-
-      --c-uni: #8b2cf5;
-      --c-uni-soft: rgba(139, 44, 245, 0.12);
-
-      --c-sat: #8c96a6;
-
-      --radius: 18px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      text-rendering: geometricPrecision;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-      overflow-x: hidden;
-      min-height: 100dvh;
-    }
-
-    /* Orologio minimale analogico + giorno in cui si guarda in alto a destra (solo su sistema solare) */
-    .top-clock-stack {
-      position: fixed;
-      top: max(10px, env(safe-area-inset-top));
-      right: max(12px, env(safe-area-inset-right));
-      z-index: 85;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    body.scrolled-past-hero .top-clock-stack {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-6px);
-    }
-
-    .top-analog-clock {
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 4px 14px rgba(15, 19, 26, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-
-    .top-analog-clock:hover {
-      border-color: var(--c-home);
-      transform: scale(1.04);
-    }
-
-    .top-analog-clock:active {
-      transform: scale(0.96);
-    }
-
-    #analog-clock-canvas {
-      width: 32px;
-      height: 32px;
-      display: block;
-      pointer-events: none;
-    }
-
-    .top-day-label {
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      font-weight: 700;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.9);
-      padding: 1px 6px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    .top-digital-readout {
-      display: none;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.96);
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      box-shadow: 0 4px 12px rgba(15, 19, 26, 0.1);
-      white-space: nowrap;
-      letter-spacing: 0.03em;
-    }
-
-    .top-digital-readout.is-open {
-      display: inline-block;
-    }
-
-    /* Indice argomenti in alto */
-    .solar-zones-top {
-      position: fixed;
-      top: max(10px, env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 80;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 12px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      max-width: min(74vw, 680px);
-      overflow-x: auto;
-      scrollbar-width: none;
-      white-space: nowrap;
-    }
-
-    .solar-zones-top::-webkit-scrollbar {
-      display: none;
-    }
-
-    .solar-zone-link {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: #000000;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      padding: 4px 5px;
-      opacity: 0.86;
-      transition: opacity 0.14s ease, color 0.14s ease;
-    }
-
-    .solar-zone-link:hover,
-    .solar-zone-link.is-active {
-      opacity: 1;
-      color: var(--z-color, #000000);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* Prima schermata: Sistema Solare 3D */
-    .solar-hero {
-      position: relative;
-      width: 100%;
-      min-height: 90dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 48px 6px 14px;
-      background:
-        radial-gradient(circle at 50% 48%, rgba(0, 102, 255, 0.05) 0%, rgba(255, 255, 255, 0) 68%),
-        var(--bg);
-      border-bottom: 1px solid var(--line);
-      overflow: hidden;
-    }
-
-    .solar-canvas-wrap {
-      position: relative;
-      width: min(1260px, 100vw);
-      height: min(860px, 82dvh);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #solar-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: pointer;
-      touch-action: pan-y;
-    }
-
-    /* Overlay flash pieno schermo del colore del pianeta dopo lo zoom */
-    .planet-color-flash {
-      position: fixed;
-      inset: 0;
-      z-index: 150;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.12s ease;
-    }
-
-    .planet-color-flash.active {
-      opacity: 1;
-    }
-
-    /* Modale satellite-gioco */
-    .sat-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 140;
-      background: rgba(15, 19, 26, 0.4);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .sat-modal-backdrop.open {
-      display: flex;
-    }
-
-    .sat-modal {
-      width: min(460px, 100%);
-      background: var(--bg);
-      border: 1px solid var(--line-strong);
-      border-top: 4px solid var(--c-sat);
-      border-radius: 22px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 20px 50px rgba(15, 19, 26, 0.18);
-    }
-
-    .sat-modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .sat-modal-title {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .sat-hud {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 8px 12px;
-    }
-
-    .sat-hud b {
-      color: var(--ink);
-    }
-
-    #sat-game-canvas {
-      width: 100%;
-      height: 240px;
-      display: block;
-      border-radius: 16px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      cursor: crosshair;
-      touch-action: none;
-    }
-
-    .sat-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .sat-btn-primary {
-      border: none;
-      background: var(--c-sat);
-      color: #ffffff;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 9px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .sat-btn-ghost {
-      border: 1px solid var(--line-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 8px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    /* Pulsante casetta in basso a destra */
-    .home-scroll-fab {
-      position: fixed;
-      right: max(16px, env(safe-area-inset-right));
-      bottom: max(16px, env(safe-area-inset-bottom));
-      z-index: 90;
-      width: 46px;
-      height: 46px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: rgba(243, 245, 248, 0.94);
-      backdrop-filter: blur(10px);
-      color: var(--ink);
-      box-shadow: 0 8px 24px rgba(15, 19, 26, 0.1);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.15s ease;
-    }
-
-    .home-scroll-fab:hover {
-      background: var(--c-home);
-      border-color: var(--c-home);
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
-
-    body.notes-typing .home-scroll-fab {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* Sezioni scorrevoli una sotto l'altra */
-    .page {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 28px 16px 110px;
-      display: flex;
-      flex-direction: column;
-      gap: 64px;
-    }
-
-    .sec {
-      scroll-margin-top: 56px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .sec-reveal {
-      --parallax-y: 0px;
-      opacity: 0;
-      transform: translate3d(0, calc(24px + var(--parallax-y)), 0);
-      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform, opacity;
-    }
-
-    .sec-reveal.is-in {
-      opacity: 1;
-      transform: translate3d(0, var(--parallax-y), 0);
-    }
-
-    .topic-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 14px 18px;
-      border-radius: var(--radius);
-      background: linear-gradient(90deg, var(--topic-soft, var(--surface)) 0%, var(--surface) 70%);
-      border: 1px solid var(--line);
-      border-left: 5px solid var(--topic-color, var(--muted));
-    }
-
-    .topic-title-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .topic-header h1,
-    .topic-header h2 {
-      font-size: clamp(1.4rem, 5.2vw, 1.95rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-    }
-
-    .topic-rotator {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .topic-dot-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--topic-color, var(--ink));
-      background: var(--bg);
-      border: 1px solid var(--line-strong);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .topic-dot-tag::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--topic-color, var(--muted));
-    }
-
-    .media-strip {
-      position: relative;
-      border-radius: var(--radius);
-      overflow: hidden;
-      min-height: 128px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-    }
-
-    .media-bg {
-      position: absolute;
-      inset: -12px;
-      z-index: 0;
-      background-size: cover;
-      background-position: center;
-      transform: translate3d(0, 0, 0) scale(1.05);
-      will-change: transform;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-      gap: 14px;
-    }
-
-    .apple-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-top: 3px solid var(--topic-color, var(--line-strong));
-      border-radius: var(--radius);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .card-top h3 {
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-    }
-
-    .chip {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      border: 1px solid var(--line);
-      background: var(--topic-soft, var(--surface));
-      color: var(--topic-color, var(--ink));
-    }
-
-    .step-rows {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .step-rows li {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      font-size: 0.88rem;
-    }
-
-    .step-rows li span:last-child {
-      font-weight: 600;
-      color: var(--muted);
-      text-align: right;
-    }
-
-    .pano-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .pano-btn-group {
-      display: inline-flex;
-      gap: 8px;
-    }
-
-    .pano-nav-btn {
-      border: 1px solid var(--line-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 7px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .pano-hint {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .pano-stage {
-      position: relative;
-      height: 360px;
-      border-radius: var(--radius);
-      border: 1px solid var(--line);
-      background: var(--surface);
-      overflow: hidden;
-      user-select: none;
-      touch-action: pan-y;
-    }
-
-    .pano-card {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: min(490px, 88vw);
-      background: #ffffff;
-      border: 1px solid var(--line-strong);
-      border-top: 4px solid var(--c-home);
-      border-radius: 18px;
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transform-origin: center center;
-      will-change: transform, opacity, filter;
-    }
-
-    .pano-card-title {
-      font-size: 1.3rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-    }
-
-    .pano-card-body {
-      font-size: 0.88rem;
-      line-height: 1.48;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    /* Carosello Lavoro giorno centrale senza sfondo sfocato e con prima e dopo visibili */
-    .lavoro-stage {
-      position: relative;
-      height: 215px;
-      border-radius: var(--radius);
-      border: 1px solid var(--line);
-      background: var(--bg);
-      overflow: hidden;
-      user-select: none;
-      touch-action: pan-y;
-    }
-
-    .lavoro-card {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: min(350px, 80vw);
-      background: var(--bg);
-      border: 1px solid var(--line-strong);
-      border-top: 4px solid var(--c-lavoro);
-      border-radius: 18px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transform-origin: center center;
-      will-change: transform, opacity;
-    }
-
-    /* Carosello Cibo giorno per giorno con laterali sfocati */
-    .cibo-stage {
-      position: relative;
-      height: 315px;
-      border-radius: var(--radius);
-      border: 1px solid var(--line);
-      background: var(--surface);
-      overflow: hidden;
-      user-select: none;
-      touch-action: pan-y;
-    }
-
-    .cibo-card {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: min(490px, 88vw);
-      background: #ffffff;
-      border: 1px solid var(--line-strong);
-      border-top: 4px solid var(--c-cibo);
-      border-radius: 18px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transform-origin: center center;
-      will-change: transform, opacity, filter;
-    }
-
-    .cibo-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .cibo-card-title {
-      font-size: 1.16rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
-    .refresh-circle {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: var(--c-cibo-soft);
-      color: var(--c-cibo);
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .cibo-meal-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .cibo-meal-row {
-      padding: 8px 11px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      line-height: 1.38;
-    }
-
-    .cibo-meal-row b {
-      color: var(--ink);
-    }
-
-    .lvl-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .lvl-pill {
-      border: 1px solid var(--line-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 7px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .lvl-pill.active {
-      background: var(--c-piscina);
-      color: #ffffff;
-      border-color: var(--c-piscina);
-    }
-
-    .pool-box {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      font-size: 0.88rem;
-      line-height: 1.42;
-      color: var(--muted);
-    }
-
-    .pool-box b {
-      color: var(--ink);
-    }
-
-    .uni-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
-      gap: 12px;
-    }
-
-    .uni-box {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--c-uni);
-      border-radius: 14px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .uni-box h3 {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .uni-lesson-line {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.42;
-    }
-
-    .uni-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .uni-links a {
-      text-decoration: none;
-      color: var(--ink);
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: var(--surface);
-      border: 1px solid var(--line-strong);
-      padding: 8px 13px;
-      border-radius: 999px;
-    }
-
-    .uni-progress-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .uni-progress-track {
-      width: 100%;
-      height: 12px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .uni-progress-fill {
-      height: 100%;
-      width: 21.74%;
-      background: var(--c-uni);
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    .uni-progress-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .uni-step-btns {
-      display: inline-flex;
-      gap: 6px;
-    }
-
-    .uni-step-btns button {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-weight: 800;
-      font-size: 0.94rem;
-      cursor: pointer;
-    }
-
-    /* Note essenziali senza colori */
-    .notes-dock {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .notes-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .notes-bar input {
-      flex: 1 1 220px;
-      padding: 10px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: var(--bg);
-      font-size: 0.9rem;
-      color: var(--ink);
-      outline: none;
-    }
-
-    .notes-bar button {
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: var(--bg);
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    .notes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .notes-item {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 9px 13px;
-      font-size: 0.86rem;
-      color: var(--ink);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .notes-item .del-note {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-
-    .t-home { --topic-color: var(--c-home); --topic-soft: var(--c-home-soft); }
-    .t-palestra { --topic-color: var(--c-palestra); --topic-soft: var(--c-palestra-soft); }
-    .t-piscina { --topic-color: var(--c-piscina); --topic-soft: var(--c-piscina-soft); }
-    .t-cibo { --topic-color: var(--c-cibo); --topic-soft: var(--c-cibo-soft); }
-    .t-lavoro { --topic-color: var(--c-lavoro); --topic-soft: var(--c-lavoro-soft); }
-    .t-uni { --topic-color: var(--c-uni); --topic-soft: var(--c-uni-soft); }
-
-    @media (max-width: 640px) {
-      .top-analog-clock {
-        width: 34px;
-        height: 34px;
-      }
-      #analog-clock-canvas {
-        width: 30px;
-        height: 30px;
-      }
-      .top-day-label {
-        font-size: 0.58rem;
-        padding: 1px 5px;
-      }
-      .top-digital-readout {
-        font-size: 0.64rem;
-        padding: 2px 7px;
-      }
-      .solar-zones-top {
-        max-width: calc(100vw - 88px);
-        gap: 8px;
-        padding: 5px 10px;
-      }
-      .solar-zone-link {
-        font-size: 0.68rem;
-        padding: 4px 3px;
-      }
-      .solar-hero {
-        min-height: 82dvh;
-        padding: 44px 2px 10px;
-      }
-      .solar-canvas-wrap {
-        height: 76dvh;
-      }
-      .page {
-        padding: 22px 12px 96px;
-        gap: 48px;
-      }
-      .pano-stage {
-        height: 350px;
-      }
-      .pano-card {
-        width: min(350px, 90vw);
-        padding: 16px 18px;
-      }
-      .lavoro-stage {
-        height: 205px;
-      }
-      .lavoro-card {
-        width: min(295px, 82vw);
-        padding: 15px 16px;
-      }
-      .cibo-stage {
-        height: 310px;
-      }
-      .cibo-card {
-        width: min(350px, 90vw);
-        padding: 15px 16px;
-      }
-      .step-rows li {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 3px;
-      }
-      .step-rows li span:last-child {
-        text-align: left;
-      }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>alemau.panoramica — Sistema 3D &amp; Satellite</title>
+<meta name="theme-color" content="#0066ff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Panoramica" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<style>
+:root{--bg:#fff;--surface:#f3f5f8;--card:#fff;--ink:#0f131a;--muted:#555e70;--line:#dfe4ec;--line-strong:#c2cad6;
+--c-home:#0066ff;--c-home-soft:rgba(0,102,255,.12);--c-palestra:#ff2456;--c-palestra-soft:rgba(255,36,86,.12);
+--c-piscina:#0099ff;--c-piscina-soft:rgba(0,153,255,.12);--c-cibo:#ff8c00;--c-cibo-soft:rgba(255,140,0,.13);
+--c-lavoro:#10b94b;--c-lavoro-soft:rgba(16,185,75,.12);--c-uni:#8b2cf5;--c-uni-soft:rgba(139,44,245,.12);--c-sat:#8c96a6;
+--radius:18px;--font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;
+--font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font-sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);line-height:1.5;overflow-x:hidden;min-height:100dvh}
+.top-clock-stack{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:85;display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .2s,transform .2s}
+body.scrolled-past-hero .top-clock-stack{opacity:0;pointer-events:none;transform:translateY(-6px)}
+.top-analog-clock{width:36px;height:36px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(255,255,255,.94);backdrop-filter:blur(12px);box-shadow:0 4px 14px rgba(15,19,26,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .14s,border-color .14s}
+.top-analog-clock:hover{border-color:var(--c-home);transform:scale(1.04)}
+#analog-clock-canvas{width:32px;height:32px;display:block;pointer-events:none}
+.top-day-label{font-family:var(--font-mono);font-size:.62rem;font-weight:700;background:rgba(255,255,255,.9);padding:1px 6px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;pointer-events:none}
+.top-digital-readout{display:none;font-family:var(--font-mono);font-size:.68rem;font-weight:800;background:rgba(255,255,255,.96);padding:2px 8px;border-radius:999px;border:1px solid var(--line-strong);box-shadow:0 4px 12px rgba(15,19,26,.1);white-space:nowrap}
+.top-digital-readout.is-open{display:inline-block}
+.solar-zones-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:12px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.92);backdrop-filter:blur(12px);max-width:min(74vw,680px);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.solar-zones-top::-webkit-scrollbar{display:none}
+.solar-zone-link{appearance:none;border:none;background:transparent;color:#000;font-size:.72rem;font-weight:600;cursor:pointer;padding:4px 5px;opacity:.86;transition:opacity .14s,color .14s}
+.solar-zone-link:hover,.solar-zone-link.is-active{opacity:1;color:var(--z-color,#000);text-decoration:underline;text-underline-offset:3px}
+.solar-hero{position:relative;width:100%;min-height:90dvh;display:flex;align-items:center;justify-content:center;padding:48px 6px 14px;background:radial-gradient(circle at 50% 48%,rgba(0,102,255,.05) 0%,rgba(255,255,255,0) 68%),var(--bg);border-bottom:1px solid var(--line);overflow:hidden}
+.solar-canvas-wrap{position:relative;width:min(1260px,100vw);height:min(860px,82dvh);display:flex;align-items:center;justify-content:center}
+#solar-canvas{width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
+.planet-color-flash{position:fixed;inset:0;z-index:150;opacity:0;pointer-events:none;transition:opacity .12s}
+.planet-color-flash.active{opacity:1}
+.sat-modal-backdrop{position:fixed;inset:0;z-index:140;background:rgba(15,19,26,.4);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:14px}
+.sat-modal-backdrop.open{display:flex}
+.sat-modal{width:min(460px,100%);background:var(--bg);border:1px solid var(--line-strong);border-top:4px solid var(--c-sat);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(15,19,26,.18)}
+.sat-modal-top,.sat-hud,.sat-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sat-actions{flex-wrap:wrap}
+.sat-modal-title{font-size:1.02rem;font-weight:800}
+.sat-hud{font-family:var(--font-mono);font-size:.76rem;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.sat-hud b{color:var(--ink)}
+#sat-game-canvas{width:100%;height:240px;display:block;border-radius:16px;background:var(--surface);border:1px solid var(--line);cursor:crosshair;touch-action:none}
+.sat-btn-primary{border:none;background:var(--c-sat);color:#fff;font-size:.82rem;font-weight:700;padding:9px 16px;border-radius:999px;cursor:pointer}
+.sat-btn-ghost{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:.8rem;font-weight:600;padding:8px 13px;border-radius:999px;cursor:pointer}
+.home-scroll-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:90;width:46px;height:46px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(243,245,248,.94);backdrop-filter:blur(10px);color:var(--ink);box-shadow:0 8px 24px rgba(15,19,26,.1);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s,background .18s,color .18s,opacity .15s}
+.home-scroll-fab:hover{background:var(--c-home);border-color:var(--c-home);color:#fff;transform:translateY(-2px)}
+body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
+.page{max-width:1120px;margin:0 auto;padding:28px 16px 110px;display:flex;flex-direction:column;gap:64px}
+.sec{scroll-margin-top:56px;display:flex;flex-direction:column;gap:16px}
+.sec-reveal{--parallax-y:0px;opacity:0;transform:translate3d(0,calc(24px + var(--parallax-y)),0);transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1)}
+.sec-reveal.is-in{opacity:1;transform:translate3d(0,var(--parallax-y),0)}
+.topic-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;border-radius:var(--radius);background:linear-gradient(90deg,var(--topic-soft,var(--surface)) 0%,var(--surface) 70%);border:1px solid var(--line);border-left:5px solid var(--topic-color,var(--muted))}
+.topic-title-wrap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.topic-header h1,.topic-header h2{font-size:clamp(1.4rem,5.2vw,1.95rem);font-weight:800;letter-spacing:-.025em}
+.topic-rotator{font-family:var(--font-mono);font-size:.76rem;font-weight:700;color:var(--muted)}
+.topic-dot-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:.72rem;font-weight:800;color:var(--topic-color,var(--ink));background:var(--bg);border:1px solid var(--line-strong);padding:4px 10px;border-radius:999px}
+.topic-dot-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--topic-color,var(--muted))}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}
+.apple-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--topic-color,var(--line-strong));border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.card-top h3{font-size:1.02rem;font-weight:700;letter-spacing:-.015em}
+.chip{font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);background:var(--topic-soft,var(--surface));color:var(--topic-color,var(--ink))}
+.step-rows{list-style:none;display:flex;flex-direction:column;gap:8px}
+.step-rows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.88rem}
+.step-rows li span:last-child{font-weight:600;color:var(--muted);text-align:right}
+.pano-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pano-btn-group{display:inline-flex;gap:8px}
+.pano-nav-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:.78rem;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer}
+.pano-hint{font-family:var(--font-mono);font-size:.74rem;color:var(--muted)}
+.pano-stage,.lavoro-stage,.cibo-stage{position:relative;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;user-select:none;touch-action:pan-y}
+.pano-stage{height:360px;background:var(--surface)}
+.lavoro-stage{height:215px;background:var(--bg)}
+.cibo-stage{height:315px;background:var(--surface)}
+.pano-card,.lavoro-card,.cibo-card{position:absolute;top:50%;left:50%;background:#fff;border:1px solid var(--line-strong);border-radius:18px;display:flex;flex-direction:column;transform-origin:center;will-change:transform,opacity,filter}
+.pano-card{width:min(490px,88vw);border-top:4px solid var(--c-home);padding:20px 22px;gap:10px}
+.lavoro-card{width:min(350px,80vw);border-top:4px solid var(--c-lavoro);padding:18px 20px;gap:8px}
+.cibo-card{width:min(490px,88vw);border-top:4px solid var(--c-cibo);padding:18px 20px;gap:10px}
+.pano-card-title{font-size:1.3rem;font-weight:800;letter-spacing:-.025em}
+.pano-card-body{font-size:.88rem;line-height:1.48;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.cibo-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.cibo-card-title{font-size:1.16rem;font-weight:800;letter-spacing:-.02em}
+.refresh-circle{width:34px;height:34px;border-radius:999px;border:1px solid var(--line-strong);background:var(--c-cibo-soft);color:var(--c-cibo);font-size:1.05rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.cibo-meal-list{display:flex;flex-direction:column;gap:7px;font-size:.88rem;color:var(--muted)}
+.cibo-meal-row{padding:8px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);line-height:1.38}
+.cibo-meal-row b{color:var(--ink)}
+.lvl-row{display:flex;flex-wrap:wrap;gap:8px}
+.lvl-pill{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:.78rem;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer}
+.lvl-pill.active{background:var(--c-piscina);color:#fff;border-color:var(--c-piscina)}
+.pool-box{padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.88rem;line-height:1.42;color:var(--muted)}
+.pool-box b{color:var(--ink)}
+.uni-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
+.uni-box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c-uni);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:6px}
+.uni-box h3{font-size:1rem;font-weight:800}
+.uni-lesson-line{font-size:.88rem;color:var(--muted);line-height:1.42}
+.uni-links{display:flex;flex-wrap:wrap;gap:8px}
+.uni-links a{text-decoration:none;color:var(--ink);font-size:.8rem;font-weight:600;background:var(--surface);border:1px solid var(--line-strong);padding:8px 13px;border-radius:999px}
+.uni-progress-wrap{display:flex;flex-direction:column;gap:10px}
+.uni-progress-track{width:100%;height:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.uni-progress-fill{height:100%;background:var(--c-uni);border-radius:999px;transition:width .35s}
+.uni-progress-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.84rem;color:var(--muted)}
+.uni-step-btns{display:inline-flex;gap:6px}
+.uni-step-btns button{width:30px;height:30px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:800;font-size:.94rem;cursor:pointer}
+.notes-dock{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
+.notes-bar{display:flex;gap:8px;flex-wrap:wrap}
+.notes-bar input{flex:1 1 220px;padding:10px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg);font-size:.9rem;color:var(--ink);outline:none}
+.notes-bar button{padding:10px 18px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font-weight:700;font-size:.85rem;cursor:pointer}
+.notes-list{display:flex;flex-direction:column;gap:8px}
+.notes-item{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:.86rem;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.notes-item .del-note{border:none;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;padding:4px 8px}
+.t-home{--topic-color:var(--c-home);--topic-soft:var(--c-home-soft)}
+.t-palestra{--topic-color:var(--c-palestra);--topic-soft:var(--c-palestra-soft)}
+.t-piscina{--topic-color:var(--c-piscina);--topic-soft:var(--c-piscina-soft)}
+.t-cibo{--topic-color:var(--c-cibo);--topic-soft:var(--c-cibo-soft)}
+.t-lavoro{--topic-color:var(--c-lavoro);--topic-soft:var(--c-lavoro-soft)}
+.t-uni{--topic-color:var(--c-uni);--topic-soft:var(--c-uni-soft)}
+@media(max-width:640px){
+.solar-zones-top{max-width:calc(100vw - 88px);gap:8px;padding:5px 10px}.solar-zone-link{font-size:.68rem}
+.solar-hero{min-height:82dvh;padding:44px 2px 10px}.solar-canvas-wrap{height:76dvh}
+.page{padding:22px 12px 96px;gap:48px}.pano-card{width:min(350px,90vw);padding:16px 18px}
+.lavoro-card{width:min(295px,82vw);padding:15px 16px}.cibo-card{width:min(350px,90vw);padding:15px 16px}
+.step-rows li{flex-direction:column;align-items:flex-start;gap:3px}.step-rows li span:last-child{text-align:left}}
+@media(prefers-reduced-motion:reduce){.sec-reveal{transition:none}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 
-  <!-- Orologio minimale analogico + giorno in cui si guarda in alto a destra (solo su sistema solare) -->
-  <div class="top-clock-stack" id="top-clock-stack">
-    <button type="button" class="top-analog-clock" id="top-clock-btn" title="Mostra o nascondi ora esatta" aria-label="Mostra o nascondi ora esatta" aria-expanded="false">
-      <canvas id="analog-clock-canvas" width="64" height="64"></canvas>
-    </button>
-    <span class="top-day-label" id="top-day-label"></span>
-    <span class="top-digital-readout" id="top-digital-readout" aria-live="polite"></span>
+<div class="top-clock-stack">
+  <button type="button" class="top-analog-clock" id="top-clock-btn" title="Mostra o nascondi ora esatta" aria-label="Mostra o nascondi ora esatta" aria-expanded="false"><canvas id="analog-clock-canvas" width="64" height="64"></canvas></button>
+  <span class="top-day-label" id="top-day-label"></span>
+  <span class="top-digital-readout" id="top-digital-readout"></span>
+</div>
+
+<header class="solar-zones-top" aria-label="Argomenti">
+  <button type="button" class="solar-zone-link" style="--z-color:#0066ff" data-target="panoramica">Panoramica</button>
+  <button type="button" class="solar-zone-link" style="--z-color:#ff2456" data-target="palestra">Palestra</button>
+  <button type="button" class="solar-zone-link" style="--z-color:#0099ff" data-target="piscina">Piscina</button>
+  <button type="button" class="solar-zone-link" style="--z-color:#ff8c00" data-target="cibo">Cibo</button>
+  <button type="button" class="solar-zone-link" style="--z-color:#10b94b" data-target="lavoro">Lavoro</button>
+  <button type="button" class="solar-zone-link" style="--z-color:#8b2cf5" data-target="universita">Università</button>
+</header>
+
+<section class="solar-hero" id="solar-hero" aria-label="Sistema solare 3D"><div class="solar-canvas-wrap"><canvas id="solar-canvas"></canvas></div></section>
+<div class="planet-color-flash" id="planet-color-flash" aria-hidden="true"></div>
+
+<div class="sat-modal-backdrop" id="sat-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sat-modal-title">
+  <div class="sat-modal">
+    <div class="sat-modal-top"><span class="sat-modal-title" id="sat-modal-title">Satellite • Orbita &amp; Bersaglio</span><button type="button" class="sat-btn-ghost" id="sat-close-btn">Chiudi</button></div>
+    <div class="sat-hud"><span>Punti: <b id="sat-score">0</b></span><span>Record: <b id="sat-best">0</b></span><span>Tempo: <b id="sat-time">20s</b></span></div>
+    <canvas id="sat-game-canvas" width="420" height="240"></canvas>
+    <div class="sat-actions"><button type="button" class="sat-btn-primary" id="sat-start-btn">Avvia partita</button><span style="font-size:.75rem;color:var(--muted)">Tocca o clicca i bersagli in movimento</span></div>
   </div>
+</div>
 
-  <header class="solar-zones-top" id="solar-zones-top" aria-label="Argomenti">
-    <button type="button" class="solar-zone-link" style="--z-color:#0066ff;" data-target="panoramica">Panoramica</button>
-    <button type="button" class="solar-zone-link" style="--z-color:#ff2456;" data-target="palestra">Palestra</button>
-    <button type="button" class="solar-zone-link" style="--z-color:#0099ff;" data-target="piscina">Piscina</button>
-    <button type="button" class="solar-zone-link" style="--z-color:#ff8c00;" data-target="cibo">Cibo</button>
-    <button type="button" class="solar-zone-link" style="--z-color:#10b94b;" data-target="lavoro">Lavoro</button>
-    <button type="button" class="solar-zone-link" style="--z-color:#8b2cf5;" data-target="universita">Università</button>
-  </header>
+<button class="home-scroll-fab" id="home-scroll-fab" type="button" aria-label="Torna in cima" title="Torna in cima">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+</button>
 
-  <section class="solar-hero" id="solar-hero" aria-label="Sistema solare 3D">
-    <div class="solar-canvas-wrap">
-      <canvas id="solar-canvas"></canvas>
+<main class="page">
+  <section class="sec sec-reveal t-home" id="panoramica">
+    <div class="topic-header"><div class="topic-title-wrap"><h1>Panoramica</h1><span class="topic-rotator" id="panoramica-rotator">Vista giornaliera</span></div><span class="topic-dot-tag">Agenda</span></div>
+    <div class="pano-controls"><div class="pano-btn-group"><button type="button" class="pano-nav-btn" id="pano-prev">← Giorno precedente</button><button type="button" class="pano-nav-btn" id="pano-next">Giorno successivo →</button></div><span class="pano-hint" id="pano-hint">Trascina o tocca i lati</span></div>
+    <div class="pano-stage" id="panoramica-track"></div>
+  </section>
+
+  <section class="sec sec-reveal t-palestra" id="palestra">
+    <div class="topic-header"><div class="topic-title-wrap"><h2>Palestra</h2><span class="topic-rotator" id="palestra-rotator"></span></div><span class="topic-dot-tag">Allenamento</span></div>
+    <div class="grid-3" id="palestra-grid"></div>
+  </section>
+
+  <section class="sec sec-reveal t-piscina" id="piscina">
+    <div class="topic-header"><div class="topic-title-wrap"><h2>Piscina</h2><span class="topic-rotator">Livello 1 leggero → Livello 5 pesante</span></div><span class="topic-dot-tag">Vasca</span></div>
+    <div class="apple-card">
+      <div class="card-top"><h3>Seleziona livello vasca (1 leggero → 5 pesante)</h3><span class="chip" id="pool-chip"></span></div>
+      <div class="lvl-row" id="pool-levels"></div>
+      <div id="pool-output" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
   </section>
 
-  <!-- Flash pieno schermo del colore del pianeta dopo lo zoom -->
-  <div class="planet-color-flash" id="planet-color-flash" aria-hidden="true"></div>
+  <section class="sec sec-reveal t-cibo" id="cibo">
+    <div class="topic-header"><div class="topic-title-wrap"><h2>Cibo</h2><span class="topic-rotator" id="cibo-rotator">Giorno per giorno</span></div><span class="topic-dot-tag">Alimentazione</span></div>
+    <div class="pano-controls"><div class="pano-btn-group"><button type="button" class="pano-nav-btn" id="cibo-prev">← Giorno precedente</button><button type="button" class="pano-nav-btn" id="cibo-next">Giorno successivo →</button></div><span class="pano-hint" id="cibo-hint"></span></div>
+    <div class="cibo-stage" id="cibo-track"></div>
+  </section>
 
-  <!-- Gioco semplice legato al satellite -->
-  <div class="sat-modal-backdrop" id="sat-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sat-modal-title">
-    <div class="sat-modal">
-      <div class="sat-modal-top">
-        <span class="sat-modal-title" id="sat-modal-title">Satellite • Orbita &amp; Bersaglio</span>
-        <button type="button" class="sat-btn-ghost" id="sat-close-btn">Chiudi</button>
-      </div>
-      <div class="sat-hud">
-        <span>Punti: <b id="sat-score">0</b></span>
-        <span>Record: <b id="sat-best">0</b></span>
-        <span>Tempo: <b id="sat-time">20s</b></span>
-      </div>
-      <canvas id="sat-game-canvas" width="420" height="240"></canvas>
-      <div class="sat-actions">
-        <button type="button" class="sat-btn-primary" id="sat-start-btn">Avvia partita</button>
-        <span style="font-size:0.75rem; color:var(--muted);">Tocca o clicca i bersagli in movimento</span>
+  <section class="sec sec-reveal t-lavoro" id="lavoro">
+    <div class="topic-header"><div class="topic-title-wrap"><h2>Lavoro</h2><span class="topic-rotator" id="lavoro-rotator">Turni &amp; date</span></div><span class="topic-dot-tag">Turni</span></div>
+    <div class="pano-controls"><div class="pano-btn-group"><button type="button" class="pano-nav-btn" id="lavoro-prev">← Giorno precedente</button><button type="button" class="pano-nav-btn" id="lavoro-next">Giorno successivo →</button></div><span class="pano-hint" id="lavoro-hint">Giorno al centro</span></div>
+    <div class="lavoro-stage" id="lavoro-track"></div>
+  </section>
+
+  <section class="sec sec-reveal t-uni" id="universita">
+    <div class="topic-header"><div class="topic-title-wrap"><h2>Università</h2><span class="topic-rotator">Economia Aziendale — Management // Università di Catania</span></div><span class="topic-dot-tag">UniCT</span></div>
+    <div class="uni-grid" id="uni-grid"></div>
+    <div class="apple-card">
+      <div class="card-top"><h3>Link Utili UniCT</h3><span class="chip">Portale &amp; Docenti</span></div>
+      <div class="uni-links">
+        <a href="https://www.unict.it/it/didattica/lauree-triennali/economia-aziendale" target="_blank" rel="noopener noreferrer">Economia Aziendale — Management (UniCT) →</a>
+        <a href="https://www.dei.unict.it/" target="_blank" rel="noopener noreferrer">Docenti &amp; Dipartimento (DEI UniCT) →</a>
+        <a href="https://www.dei.unict.it/didattica/corsi-di-studio" target="_blank" rel="noopener noreferrer">Materie &amp; Piani di Studio UniCT →</a>
+        <a href="https://www.unict.it/" target="_blank" rel="noopener noreferrer">Portale Università di Catania →</a>
       </div>
     </div>
-  </div>
-
-  <button class="home-scroll-fab" id="home-scroll-fab" type="button" aria-label="Torna in cima" title="Torna in cima">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 10.5L12 3l9 7.5"></path>
-      <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
-    </svg>
-  </button>
-
-  <main class="page" id="page-container">
-
-    <section class="sec sec-reveal t-home" id="panoramica" data-search="panoramica alemau.panoramica lavoro piscina palestra universita">
-      <div class="topic-header">
-        <div class="topic-title-wrap">
-          <h1>Panoramica</h1>
-          <span class="topic-rotator" id="panoramica-rotator">Vista giornaliera</span>
-        </div>
-        <span class="topic-dot-tag">Agenda</span>
+    <div class="apple-card">
+      <div class="card-top"><h3>Obiettivi Universitari</h3><span class="chip" id="uni-goal-chip"></span></div>
+      <div class="uni-progress-wrap">
+        <div class="uni-progress-track" role="progressbar" aria-valuemin="0" id="uni-goal-track"><div class="uni-progress-fill" id="uni-goal-fill"></div></div>
+        <div class="uni-progress-footer"><span id="uni-goal-text"></span><div class="uni-step-btns"><button type="button" id="uni-goal-dec" title="Rimuovi 1">−</button><button type="button" id="uni-goal-inc" title="Aggiungi 1">+</button></div></div>
       </div>
+    </div>
+    <div class="notes-dock">
+      <form class="notes-bar" id="notes-form"><input id="notes-input" type="text" placeholder="Scrivi qui..." required /><button type="submit">Salva</button></form>
+      <div class="notes-list" id="notes-list"></div>
+    </div>
+  </section>
+</main>
 
-      <div class="pano-controls">
-        <div class="pano-btn-group">
-          <button type="button" class="pano-nav-btn" id="pano-prev">← Giorno precedente</button>
-          <button type="button" class="pano-nav-btn" id="pano-next">Giorno successivo →</button>
-        </div>
-        <span class="pano-hint" id="pano-hint">Trascina o tocca i lati</span>
-      </div>
+<script>
+"use strict";
 
-      <div class="pano-stage" id="panoramica-track" aria-label="Giorni in scorrimento continuo"></div>
-    </section>
+/* ═════════ DATI: qui aggiorni turni, piani e orari ═════════ */
+/* Le date sono AAAA-MM-GG: giorno e nome del giorno si ricavano da qui. */
+const G = (iso, lavoro, piscina, palestra, uni) => ({ iso, lavoro, piscina, palestra, uni });
+const GIORNI = [
+  G("2026-12-01", "Da definire", "1h livello base", "Spinta & Spalle", "14:30–16:30 Brand/Retail • 16:30–18:30 Risorse Umane"),
+  G("2026-12-02", "Da definire", "1h sciolto", "Gambe", "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane"),
+  G("2026-12-03", "Gestione giornata", "1h livello 1–2", "Schiena & Tirate", "08:00–10:00 Management delle Risorse Umane (Aula 1 + Teams)"),
+  G("2026-12-04", "17:00 – 21:00", "1h mattina (opzione)", "Spinta & Spalle", "Studio autonomo"),
+  G("2026-12-05", "10:00 – 14:00", "1h pomeriggio", "Gambe", "Ripasso / organizzazione"),
+  G("2026-12-06", "17:00 – 21:00", "1h mattina", "Schiena & Tirate", "Pianificazione"),
+  G("2026-12-07", "17:00 – 21:00", "1h mattina", "Spinta & Spalle", "10:00 Retail • 14:30 Brand / Tributario"),
+  G("2026-12-08", "10:00 – 14:00", "1h pomeriggio", "Gambe", "14:30 Brand/Retail • 16:30 Risorse Umane"),
+  G("2026-12-09", "10:00 – 14:00", "1h pomeriggio", "Schiena & Tirate", "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane"),
+  G("2026-12-10", "Libero", "1h ritmo medio", "Spinta & Spalle", "08:00–10:00 Management delle Risorse Umane"),
+  G("2026-12-11", "Libero", "1h ritmo medio", "Gambe", "Studio / esercitazioni"),
+  G("2026-12-12", "17:00 – 21:00", "1h mattina", "Schiena & Tirate", "Ripasso"),
+  G("2026-12-13", "11:30 – 15:30", "1h sera / recupero", "Mobilità / addominali", "Pianificazione")
+];
+const PALESTRA = [
+  { titolo: "1. Schiena & Tirate", chip: "Dorso • Fine: Addominali", righe: [
+    ["Bastone spalle + rotazioni scapolari", "Riscaldamento 6'"], ["Lat machine / pull down presa neutra", "3–4 × 10–12 • Rip. 75\""],
+    ["Upper back / row controllato", "3 × 10–12 • Rip. 75\""], ["Trazioni supine o assistite (no strappi)", "2–3 × 6–8 • Rip. 90\""],
+    ["Addominali (crunch / plank controllato)", "Sempre alla fine • 3 serie"] ] },
+  { titolo: "2. Spinta & Spalle Protette", chip: "Petto/Spalle • Fine: Addominali", righe: [
+    ["Bastone spalle + extrarotazioni leggere", "Riscaldamento 6'"], ["Chest press macchina (gomiti ~45°, zero dolore)", "3 × 10–12 • Rip. 75\""],
+    ["Pulley / rematore basso per bilanciare", "3 × 12 • Rip. 75\""], ["Bicipiti + tricipiti ai cavi (carico leggero)", "2–3 × 12 • Rip. 60\""],
+    ["Addominali (sollevamenti gambe / crunch)", "Sempre alla fine • 3 serie"] ] },
+  { titolo: "3. Gambe", chip: "Gambe • Fine: Addominali", righe: [
+    ["Cyclette 5' + mobilità anca e caviglie", "Riscaldamento 8'"], ["Leg press controllata (senza rimbalzo)", "3 × 10–12 • Rip. 90\""],
+    ["Leg curl seduto o sdraiato", "3 × 12 • Rip. 75\""], ["Leg extension (carico leggero/moderato)", "2–3 × 12–15 • Rip. 60\""],
+    ["Addominali (plank / ab wheel o crunch)", "Sempre alla fine • 3 serie"] ] }
+];
+/* Piscina: scald = pausa riscaldamento, sl/slRip = vasche e riposo stile libero, dr/drRip = vasche e pausa dorso/rana */
+const LIVELLI_PISCINA = {
+  1: { tag: "Leggero",       scald: "40–45\"", sl: "2–3", slRip: "1'",      dr: "6–7", drRip: "45\"" },
+  2: { tag: "Leggero-Medio", scald: "35–40\"", sl: "3",   slRip: "55\"",    dr: "7",   drRip: "40\"" },
+  3: { tag: "Intermedio",    scald: "30–35\"", sl: "3–4", slRip: "50\"",    dr: "7–8", drRip: "35\"" },
+  4: { tag: "Medio-Pesante", scald: "25\"",    sl: "4",   slRip: "45\"",    dr: "8",   drRip: "30–35\"" },
+  5: { tag: "Più Pesante",   scald: "20\"",    sl: "4–5", slRip: "40–45\"", dr: "9",   drRip: "30\"" }
+};
+const UNI_ORARI = {
+  "Lunedì": ["10:00–12:00: Retail Management", "14:30–16:30: Brand Management / Diritto Tributario"],
+  "Martedì": ["14:30–16:30: Brand Management / Retail Management", "16:30–18:30: Management delle Risorse Umane"],
+  "Mercoledì": ["12:00–14:00: Diritto Tributario", "14:30–16:30: Retail Management / Brand Management", "16:30–18:30: Management delle Risorse Umane"],
+  "Giovedì": ["08:00–10:00: Management delle Risorse Umane"]
+};
+const UNI_TOTALE_ESAMI = 23;
+/* Piano cibo: parte da lunedì. 3 varianti di pranzo e cena per giorno (il pulsante ↻ le cambia). */
+const PIANO_CIBO = [
+  { giorno: "Lunedì",
+    pranzo: ["Pasta (100 g) con pomodorini e basilico + zucchine e melanzane grigliate", "Pasta (100 g) con tonno e pomodorini + broccoli al vapore e insalata verde", "Pasta (100 g) con zucchine a rondelle + spinaci saltati leggeri"],
+    cena: ["Pollo alla piastra (160 g) + bietole e carote lesse", "Carne rossa magra a fette (150 g) alla piastra + zucchine grigliate e rucola", "Pollo alle erbe (160 g) + pomodori, cetrioli e lattuga"] },
+  { giorno: "Martedì",
+    pranzo: ["Riso (100 g) con piselli (110 g) + zucchine e carote", "Riso (100 g) con pollo (130 g) + broccoli e pomodorini", "Riso (100 g) con piselli (110 g) + spinaci e finocchi"],
+    cena: ["Insalata mista (lattuga, pomodori, cetrioli) con tonno o uova + pane (50 g)", "Carne rossa a fette (150 g) + insalata verde, pomodorini e ravanelli", "Insalata grande con legumi (ceci/fagioli 100 g) + zucchine e carote grattugiate"] },
+  { giorno: "Mercoledì",
+    pranzo: ["Pasta (100 g) con broccoli + melanzane e pomodorini", "Pasta (100 g) con zucchine e menta + insalata mista", "Pasta (100 g) con tonno e pomodorini + bietole o spinaci"],
+    cena: ["Carne rossa a fette (150 g) + broccoli o cavolfiore al vapore", "Pollo al limone (160 g) + zucchine e peperoni grigliati", "Carne rossa magra a fette (150 g) + insalata mista e finocchi"] },
+  { giorno: "Giovedì",
+    pranzo: ["Insalata mista (lattuga, carote, pomodori) con pollo (140 g) + pane (50 g)", "Insalata verde e cetrioli con tonno o uova + pane (50 g)", "Insalata croccante (radicchio, lattuga, pomodorini) con legumi (100 g) + pane (50 g)"],
+    cena: ["Riso (90 g) con piselli (110 g) + zucchine e spinaci", "Riso (90 g) con pollo (150 g) + carote e fagiolini", "Riso (90 g) con piselli (110 g) + pomodorini e rucola"] },
+  { giorno: "Venerdì",
+    pranzo: ["Pasta (100 g) con pomodorini e basilico + zucchine trifolate leggere", "Pasta (100 g) con tonno + melanzane e pomodori", "Pasta (100 g) con broccoli + insalata verde e carote"],
+    cena: ["Pollo (160 g) + spinaci e zucchine", "Carne rossa a fette (150 g) + bietole e pomodori", "Pollo alle spezie dolci (160 g) + lattuga, cetrioli e carote"] },
+  { giorno: "Sabato",
+    pranzo: ["Riso (100 g) con piselli (110 g) + zucchine e pomodorini", "Riso (100 g) con pollo (140 g) + broccoli e carote", "Riso (100 g) con piselli (110 g) + spinaci e finocchi"],
+    cena: ["Carne rossa a fette (150 g) + lattuga, pomodori e cetrioli", "Insalata mista con tonno o pollo (140 g) + carote e ravanelli", "Insalata grande con uova o legumi + zucchine e rucola"] },
+  { giorno: "Domenica",
+    pranzo: ["Pollo (160 g) con riso (80 g) + zucchine e pomodorini", "Carne rossa a fette (150 g) con riso (80 g) + broccoli e carote", "Pollo (160 g) con riso (80 g) + spinaci e insalata mista"],
+    cena: ["Pasta (90 g) con pomodorini e basilico + zucchine o melanzane", "Pasta (90 g) con tonno + insalata verde e cetrioli", "Insalata mista (lattuga, pomodori, carote, finocchi) con pollo o tonno"] }
+];
 
-    <section class="sec sec-reveal t-palestra" id="palestra" data-search="palestra schiena tirate spinta spalle gambe addominali carichi leggeri">
-      <div class="topic-header">
-        <div class="topic-title-wrap">
-          <h2>Palestra</h2>
-          <span class="topic-rotator" id="palestra-rotator">3 sessioni per sezione // Sempre addominali alla fine</span>
-        </div>
-        <span class="topic-dot-tag">Allenamento</span>
-      </div>
+/* ═════════ UTILITÀ ═════════ */
+const $ = (id) => document.getElementById(id);
+const mod = (n, m) => ((n % m) + m) % m;
+const pad2 = (n) => String(n).padStart(2, "0");
+const esc = (s) => s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignora */ } }
+};
+const toDate = (iso) => new Date(iso + "T12:00:00");
+const dayLabel = (iso) => toDate(iso).toLocaleDateString("it-IT", { day: "numeric", month: "long" });
+const weekday = (iso) => { const w = toDate(iso).toLocaleDateString("it-IT", { weekday: "long" }); return w[0].toUpperCase() + w.slice(1); };
+function todayIndex() {
+  const d = new Date(), iso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const i = GIORNI.findIndex((g) => g.iso === iso);
+  return i !== -1 ? i : (iso < GIORNI[0].iso ? 0 : GIORNI.length - 1);
+}
 
-      <div class="media-strip">
-        <div class="media-bg" style="background-image: var(--img-palestra);"></div>
-      </div>
+/* ═════════ CAROSELLO GENERICO (il ciclo gira solo mentre qualcosa si muove) ═════════ */
+function createCarousel({ stage, prev, next, count, start, cardClass, render, onActive,
+  sideRatio = 0.34, sideMax = 280, scaleStep = 0.24, minScale = 0.68, fade = 0.46, minOpacity = 0.24, blur = 1.15, glow }) {
+  stage.innerHTML = Array.from({ length: count }, (_, i) => `<article class="${cardClass}" data-i="${i}">${render(i)}</article>`).join("");
+  const cards = [...stage.children];
+  let pos = start, target = start, drag = null, moved = false, lastActive = -1, raf = 0;
 
-      <div class="grid-3">
-        <div class="apple-card">
-          <div class="card-top">
-            <h3>1. Schiena &amp; Tirate</h3>
-            <span class="chip">Dorso • Fine: Addominali</span>
-          </div>
-          <ul class="step-rows">
-            <li><span>Bastone spalle + rotazioni scapolari</span><span>Riscaldamento 6'</span></li>
-            <li><span>Lat machine / pull down presa neutra</span><span>3–4 × 10–12 • Rip. 75"</span></li>
-            <li><span>Upper back / row controllato</span><span>3 × 10–12 • Rip. 75"</span></li>
-            <li><span>Trazioni supine o assistite (no strappi)</span><span>2–3 × 6–8 • Rip. 90"</span></li>
-            <li><span>Addominali (crunch / plank controllato)</span><span>Sempre alla fine • 3 serie</span></li>
-          </ul>
-        </div>
-
-        <div class="apple-card">
-          <div class="card-top">
-            <h3>2. Spinta &amp; Spalle Protette</h3>
-            <span class="chip">Petto/Spalle • Fine: Addominali</span>
-          </div>
-          <ul class="step-rows">
-            <li><span>Bastone spalle + extrarotazioni leggere</span><span>Riscaldamento 6'</span></li>
-            <li><span>Chest press macchina (gomiti ~45°, zero dolore)</span><span>3 × 10–12 • Rip. 75"</span></li>
-            <li><span>Pulley / rematore basso per bilanciare</span><span>3 × 12 • Rip. 75"</span></li>
-            <li><span>Bicipiti + tricipiti ai cavi (carico leggero)</span><span>2–3 × 12 • Rip. 60"</span></li>
-            <li><span>Addominali (sollevamenti gambe / crunch)</span><span>Sempre alla fine • 3 serie</span></li>
-          </ul>
-        </div>
-
-        <div class="apple-card">
-          <div class="card-top">
-            <h3>3. Gambe</h3>
-            <span class="chip">Gambe • Fine: Addominali</span>
-          </div>
-          <ul class="step-rows">
-            <li><span>Cyclette 5' + mobilità anca e caviglie</span><span>Riscaldamento 8'</span></li>
-            <li><span>Leg press controllata (senza rimbalzo)</span><span>3 × 10–12 • Rip. 90"</span></li>
-            <li><span>Leg curl seduto o sdraiato</span><span>3 × 12 • Rip. 75"</span></li>
-            <li><span>Leg extension (carico leggero/moderato)</span><span>2–3 × 12–15 • Rip. 60"</span></li>
-            <li><span>Addominali (plank / ab wheel o crunch)</span><span>Sempre alla fine • 3 serie</span></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec sec-reveal t-piscina" id="piscina" data-search="piscina livelli 1 leggero 5 pesante 15% stile libero dorso rana riposo vasche riscaldamento defaticamento">
-      <div class="topic-header">
-        <div class="topic-title-wrap">
-          <h2>Piscina</h2>
-          <span class="topic-rotator">Livello 1 leggero → Livello 5 pesante (+15%) // Riposo, vasche, riscaldamento &amp; defaticamento</span>
-        </div>
-        <span class="topic-dot-tag">Vasca</span>
-      </div>
-
-      <div class="media-strip">
-        <div class="media-bg" style="background-image: var(--img-piscina);"></div>
-      </div>
-
-      <div class="apple-card">
-        <div class="card-top">
-          <h3>Seleziona livello vasca (1 leggero → 5 pesante)</h3>
-          <span class="chip" id="pool-chip">Livello 1 / 5 • Leggero (+15%)</span>
-        </div>
-        <div class="lvl-row" id="pool-levels">
-          <button class="lvl-pill active" data-lvl="1">Livello 1 (Leggero)</button>
-          <button class="lvl-pill" data-lvl="2">Livello 2</button>
-          <button class="lvl-pill" data-lvl="3">Livello 3</button>
-          <button class="lvl-pill" data-lvl="4">Livello 4</button>
-          <button class="lvl-pill" data-lvl="5">Livello 5 (Pesante)</button>
-        </div>
-        <div id="pool-output" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
-    </section>
-
-    <section class="sec sec-reveal t-cibo" id="cibo" data-search="cibo yogurt pranzo cena pasta riso pollo carne rossa a fette verdure zucchine pomodorini broccoli spinaci">
-      <div class="topic-header">
-        <div class="topic-title-wrap">
-          <h2>Cibo</h2>
-          <span class="topic-rotator" id="cibo-rotator">Giorno per giorno</span>
-        </div>
-        <span class="topic-dot-tag">Alimentazione</span>
-      </div>
-
-      <div class="media-strip">
-        <div class="media-bg" style="background-image: var(--img-cibo);"></div>
-      </div>
-
-      <div class="pano-controls">
-        <div class="pano-btn-group">
-          <button type="button" class="pano-nav-btn" id="cibo-prev">← Giorno precedente</button>
-          <button type="button" class="pano-nav-btn" id="cibo-next">Giorno successivo →</button>
-        </div>
-        <span class="pano-hint" id="cibo-hint">60 kg • 170 cm • 21 anni</span>
-      </div>
-
-      <div class="cibo-stage" id="cibo-track" aria-label="Piano cibo giorno per giorno"></div>
-    </section>
-
-    <section class="sec sec-reveal t-lavoro" id="lavoro" data-search="lavoro turni dicembre 17/21 10/14 11:30/15:30 libero">
-      <div class="topic-header">
-        <div class="topic-title-wrap">
-          <h2>Lavoro</h2>
-          <span class="topic-rotator" id="lavoro-rotator">Turni &amp; date</span>
-        </div>
-        <span class="topic-dot-tag">Turni</span>
-      </div>
-
-      <div class="media-strip">
-        <div class="media-bg" style="background-image: var(--img-lavoro);"></div>
-      </div>
-
-      <div class="pano-controls">
-        <div class="pano-btn-group">
-          <button type="button" class="pano-nav-btn" id="lavoro-prev">← Giorno precedente</button>
-          <button type="button" class="pano-nav-btn" id="lavoro-next">Giorno successivo →</button>
-        </div>
-        <span class="pano-hint" id="lavoro-hint">Giorno al centro</span>
-      </div>
-
-      <div class="lavoro-stage" id="lavoro-track" aria-label="Turni di lavoro in scorrimento continuo"></div>
-    </section>
-
-    <section class="sec sec-reveal t-uni" id="universita" data-search="universita unict economia aziendale management brand management retail risorse umane diritto tributario obiettivi esami">
-      <div class="topic-header">
-        <div class="topic-title-wrap">
-          <h2>Università</h2>
-          <span class="topic-rotator">Economia Aziendale — Management // Università di Catania</span>
-        </div>
-        <span class="topic-dot-tag">UniCT</span>
-      </div>
-
-      <div class="media-strip">
-        <div class="media-bg" style="background-image: var(--img-uni);"></div>
-      </div>
-
-      <div class="uni-grid">
-        <div class="uni-box">
-          <h3>Lunedì</h3>
-          <div class="uni-lesson-line">10:00–12:00: Retail Management</div>
-          <div class="uni-lesson-line">14:30–16:30: Brand Management / Diritto Tributario</div>
-        </div>
-        <div class="uni-box">
-          <h3>Martedì</h3>
-          <div class="uni-lesson-line">14:30–16:30: Brand Management / Retail Management</div>
-          <div class="uni-lesson-line">16:30–18:30: Management delle Risorse Umane</div>
-        </div>
-        <div class="uni-box">
-          <h3>Mercoledì</h3>
-          <div class="uni-lesson-line">12:00–14:00: Diritto Tributario</div>
-          <div class="uni-lesson-line">14:30–16:30: Retail Management / Brand Management</div>
-          <div class="uni-lesson-line">16:30–18:30: Management delle Risorse Umane</div>
-        </div>
-        <div class="uni-box">
-          <h3>Giovedì</h3>
-          <div class="uni-lesson-line">08:00–10:00: Management delle Risorse Umane</div>
-        </div>
-      </div>
-
-      <div class="apple-card">
-        <div class="card-top">
-          <h3>Link Utili UniCT</h3>
-          <span class="chip">Portale &amp; Docenti</span>
-        </div>
-        <div class="uni-links">
-          <a href="https://www.unict.it/it/didattica/lauree-triennali/economia-aziendale" target="_blank" rel="noopener noreferrer">Economia Aziendale — Management (UniCT) →</a>
-          <a href="https://www.dei.unict.it/" target="_blank" rel="noopener noreferrer">Docenti &amp; Dipartimento (DEI UniCT) →</a>
-          <a href="https://www.dei.unict.it/didattica/corsi-di-studio" target="_blank" rel="noopener noreferrer">Materie &amp; Piani di Studio UniCT →</a>
-          <a href="https://www.unict.it/" target="_blank" rel="noopener noreferrer">Portale Università di Catania →</a>
-        </div>
-      </div>
-
-      <div class="apple-card" id="uni-goals">
-        <div class="card-top">
-          <h3>Obiettivi Universitari</h3>
-          <span class="chip" id="uni-goal-chip">5 / 23 • 22%</span>
-        </div>
-        <div class="uni-progress-wrap">
-          <div class="uni-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="23" aria-valuenow="5" id="uni-goal-track">
-            <div class="uni-progress-fill" id="uni-goal-fill"></div>
-          </div>
-          <div class="uni-progress-footer">
-            <span id="uni-goal-text">Completati 5 esami/obiettivi su 23 (mancano 18)</span>
-            <div class="uni-step-btns">
-              <button type="button" id="uni-goal-dec" title="Rimuovi 1">−</button>
-              <button type="button" id="uni-goal-inc" title="Aggiungi 1">+</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="notes-dock" id="notes-bottom">
-        <form class="notes-bar" id="notes-form">
-          <input id="notes-input" type="text" placeholder="Scrivi qui..." required />
-          <button type="submit">Salva</button>
-        </form>
-        <div class="notes-list" id="notes-list"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <script>
-    /* Font e layout cachati per evitare getComputedStyle nei frame */
-    let cachedFontFamily = getComputedStyle(document.body).fontFamily;
-    let isMobileCache = window.innerWidth <= 640;
-
-    /* Nascondi data e orologio appena si esce dalla schermata con il sistema solare */
-    const solarHeroEl = document.getElementById("solar-hero");
-    function updateHeroClockVisibility() {
-      const rect = solarHeroEl.getBoundingClientRect();
-      const onHero = rect.bottom > 80;
-      document.body.classList.toggle("scrolled-past-hero", !onHero);
-    }
-
-    /* Nascondi la casetta in basso a destra quando si scrive nelle note */
-    const notesInputEl = document.getElementById("notes-input");
-    notesInputEl.addEventListener("focus", () => {
-      document.body.classList.add("notes-typing");
+  function layout() {
+    const off = Math.min(sideMax, (stage.clientWidth || 900) * sideRatio);
+    cards.forEach((card, i) => {
+      const d = mod(i - pos + count / 2, count) - count / 2, a = Math.abs(d);
+      if (a > 2.2) { card.style.opacity = "0"; card.style.pointerEvents = "none"; return; }
+      card.style.opacity = Math.max(minOpacity, 1 - a * fade).toFixed(3);
+      card.style.zIndex = Math.round(40 - a * 14);
+      card.style.pointerEvents = a < 1.35 ? "auto" : "none";
+      card.style.filter = blur && a > 0.06 ? `blur(${Math.min(2.2, a * blur).toFixed(2)}px)` : "none";
+      card.style.boxShadow = glow && a < 0.35 ? `0 14px 32px ${glow}` : "none";
+      card.style.transform = `translate3d(-50%,-50%,0) translate3d(${(d * off).toFixed(1)}px,0,0) scale(${Math.max(minScale, 1 - a * scaleStep).toFixed(3)})`;
     });
-    notesInputEl.addEventListener("blur", () => {
-      document.body.classList.remove("notes-typing");
-    });
-
-    /* Orologio minimale analogico in alto a destra + giorno corrente + ora digitale al click */
-    const clockCanvas = document.getElementById("analog-clock-canvas");
-    const cCtx = clockCanvas.getContext("2d");
-    const topDayLabel = document.getElementById("top-day-label");
-    const topClockBtn = document.getElementById("top-clock-btn");
-    const topDigitalReadout = document.getElementById("top-digital-readout");
-
-    const GIORNI_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
-    const MESI_SHORT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
-
-    let clockReadoutOpen = false;
-    let lastSecondText = "";
-
-    function pad2(n) {
-      return n < 10 ? "0" + n : String(n);
-    }
-
-    function updateDigitalClockText(now) {
-      if (!clockReadoutOpen) return;
-      const text = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-      if (text !== lastSecondText) {
-        lastSecondText = text;
-        topDigitalReadout.textContent = text;
-      }
-    }
-
-    topClockBtn.addEventListener("click", () => {
-      clockReadoutOpen = !clockReadoutOpen;
-      topClockBtn.setAttribute("aria-expanded", String(clockReadoutOpen));
-      topDigitalReadout.classList.toggle("is-open", clockReadoutOpen);
-      if (clockReadoutOpen) {
-        lastSecondText = "";
-        updateDigitalClockText(new Date());
-      }
-    });
-
-    function updateDayLabel() {
-      const now = new Date();
-      topDayLabel.textContent = `${now.getDate()} ${MESI_SHORT[now.getMonth()]} • ${GIORNI_SHORT[now.getDay()]}`;
-    }
-    updateDayLabel();
-    setInterval(updateDayLabel, 30000);
-
-    function drawAnalogClock() {
-      const w = clockCanvas.width;
-      const h = clockCanvas.height;
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      const r = w * 0.42;
-
-      const now = new Date();
-      const sec = now.getSeconds() + now.getMilliseconds() / 1000;
-      const min = now.getMinutes() + sec / 60;
-      const hr = (now.getHours() % 12) + min / 60;
-
-      updateDigitalClockText(now);
-
-      cCtx.clearRect(0, 0, w, h);
-
-      cCtx.beginPath();
-      cCtx.arc(cx, cy, r, 0, Math.PI * 2);
-      cCtx.strokeStyle = "#0f131a";
-      cCtx.lineWidth = 2;
-      cCtx.stroke();
-
-      function drawHand(angleRad, lengthFrac, widthPx, color) {
-        cCtx.beginPath();
-        cCtx.moveTo(cx, cy);
-        cCtx.lineTo(
-          cx + Math.sin(angleRad) * r * lengthFrac,
-          cy - Math.cos(angleRad) * r * lengthFrac
-        );
-        cCtx.strokeStyle = color;
-        cCtx.lineWidth = widthPx;
-        cCtx.lineCap = "round";
-        cCtx.stroke();
-      }
-
-      drawHand((hr / 12) * Math.PI * 2, 0.52, 2.4, "#0f131a");
-      drawHand((min / 60) * Math.PI * 2, 0.74, 1.9, "#0f131a");
-      drawHand((sec / 60) * Math.PI * 2, 0.82, 1.2, "#0066ff");
-
-      cCtx.beginPath();
-      cCtx.arc(cx, cy, 2.2, 0, Math.PI * 2);
-      cCtx.fillStyle = "#0f131a";
-      cCtx.fill();
-
-      requestAnimationFrame(drawAnalogClock);
-    }
-    requestAnimationFrame(drawAnalogClock);
-
-    const GIORNI = [
-      { giorno: "1 dicembre", wd: "Martedì", lavoro: "Da definire", piscina: "1h livello base", palestra: "Spinta & Spalle", uni: "14:30–16:30 Brand/Retail • 16:30–18:30 Risorse Umane" },
-      { giorno: "2 dicembre", wd: "Mercoledì", lavoro: "Da definire", piscina: "1h sciolto", palestra: "Gambe", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
-      { giorno: "3 dicembre", wd: "Giovedì", lavoro: "Gestione giornata", piscina: "1h livello 1–2", palestra: "Schiena & Tirate", uni: "08:00–10:00 Management delle Risorse Umane (Aula 1 + Teams)" },
-      { giorno: "4 dicembre", wd: "Venerdì", lavoro: "17:00 – 21:00", piscina: "1h mattina (opzione)", palestra: "Spinta & Spalle", uni: "Studio autonomo" },
-      { giorno: "5 dicembre", wd: "Sabato", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Gambe", uni: "Ripasso / organizzazione" },
-      { giorno: "6 dicembre", wd: "Domenica", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Schiena & Tirate", uni: "Pianificazione" },
-      { giorno: "7 dicembre", wd: "Lunedì", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Spinta & Spalle", uni: "10:00 Retail • 14:30 Brand / Tributario" },
-      { giorno: "8 dicembre", wd: "Martedì", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Gambe", uni: "14:30 Brand/Retail • 16:30 Risorse Umane" },
-      { giorno: "9 dicembre", wd: "Mercoledì", lavoro: "10:00 – 14:00", piscina: "1h pomeriggio", palestra: "Schiena & Tirate", uni: "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane" },
-      { giorno: "10 dicembre", wd: "Giovedì", lavoro: "Libero", piscina: "1h ritmo medio", palestra: "Spinta & Spalle", uni: "08:00–10:00 Management delle Risorse Umane" },
-      { giorno: "11 dicembre", wd: "Venerdì", lavoro: "Libero", piscina: "1h ritmo medio", palestra: "Gambe", uni: "Studio / esercitazioni" },
-      { giorno: "12 dicembre", wd: "Sabato", lavoro: "17:00 – 21:00", piscina: "1h mattina", palestra: "Schiena & Tirate", uni: "Ripasso" },
-      { giorno: "13 dicembre", wd: "Domenica", lavoro: "11:30 – 15:30", piscina: "1h sera / recupero", palestra: "Mobilità / addominali", uni: "Pianificazione" }
-    ];
-
-    function getDeviceDayIndex() {
-      const now = new Date();
-      const dayNum = now.getDate();
-      const exactIdx = GIORNI.findIndex(d => parseInt(d.giorno, 10) === dayNum);
-      if (exactIdx !== -1) return exactIdx;
-
-      let closestIdx = 0;
-      let minDiff = Infinity;
-      GIORNI.forEach((d, i) => {
-        const gNum = parseInt(d.giorno, 10);
-        const diff = Math.abs(gNum - dayNum);
-        if (diff < minDiff) {
-          minDiff = diff;
-          closestIdx = i;
-        }
-      });
-      return closestIdx;
-    }
-
-    const homeScrollFab = document.getElementById("home-scroll-fab");
-    const topZoneBtns = Array.from(document.querySelectorAll(".solar-zone-link"));
-    const colorFlashEl = document.getElementById("planet-color-flash");
-
-    let hoveredId = null;
-
-    function scrollToSectionOnPage(targetId) {
-      const el = document.getElementById(targetId);
-      if (!el) return;
-      el.classList.add("is-in");
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      topZoneBtns.forEach(b => b.classList.toggle("is-active", b.dataset.target === targetId));
-    }
-
-    function triggerColorFlashThenScroll(targetId, hexColor) {
-      colorFlashEl.style.background = hexColor;
-      colorFlashEl.classList.add("active");
-      scrollToSectionOnPage(targetId);
-      setTimeout(() => {
-        colorFlashEl.classList.remove("active");
-      }, 150);
-    }
-
-    homeScrollFab.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    topZoneBtns.forEach(btn => {
-      btn.addEventListener("mouseenter", () => { hoveredId = btn.dataset.target; });
-      btn.addEventListener("mouseleave", () => { if (hoveredId === btn.dataset.target) hoveredId = null; });
-      btn.addEventListener("click", () => startPlanetZoomThenScroll(btn.dataset.target));
-    });
-
-    /* Sistema Solare 3D: pianeti senza strisce del proprio colore + satellite grigio */
-    const solarCanvas = document.getElementById("solar-canvas");
-    const sCtx = solarCanvas.getContext("2d", { alpha: true });
-
-    const BODIES = [
-      { id: "panoramica", label: "Panoramica", orbitR: 0, speed: 0, angle: 0, yOffset: 0, radius3D: 1.48, color: "#0066ff", dark: "#002d7a", light: "#7ab2ff", isSun: true },
-      { id: "palestra",   label: "Palestra",   orbitR: 5.0, speed: 0.00062, angle: 0.5, yOffset: 0.35, radius3D: 0.62, color: "#ff2456", dark: "#7a0823", light: "#ff8da8", moon: { r: 1.15, speed: 0.0032, angle: 0.2, rad3D: 0.22 } },
-      { id: "piscina",    label: "Piscina",    orbitR: 7.1, speed: -0.00045, angle: 2.0, yOffset: -0.25, radius3D: 0.62, color: "#0099ff", dark: "#004073", light: "#80ccff" },
-      { id: "cibo",       label: "Cibo",       orbitR: 9.2, speed: 0.00033, angle: 3.6, yOffset: 0.45, radius3D: 0.68, color: "#ff8c00", dark: "#753d00", light: "#ffc570", ring: true },
-      { id: "lavoro",     label: "Lavoro",     orbitR: 11.3, speed: -0.00024, angle: 4.9, yOffset: -0.35, radius3D: 0.68, color: "#10b94b", dark: "#065220", light: "#7bf0a4" },
-      { id: "universita", label: "Università", orbitR: 13.4, speed: 0.00018, angle: 1.3, yOffset: 0.25, radius3D: 0.74, color: "#8b2cf5", dark: "#3a0b75", light: "#c996ff", moon: { r: 1.3, speed: -0.0026, angle: 1.7, rad3D: 0.24 } }
-    ];
-
-    const SATELLITE_GAME = {
-      id: "satellite-game",
-      label: "Satellite • Gioco",
-      pos: { x: -8.5, y: 1.4, z: 6.2 },
-      vel: { x: 0.0036, y: 0.0006, z: -0.0031 },
-      steerPhase: 0.4,
-      radius3D: 0.52,
-      color: "#8c96a6",
-      dark: "#475569",
-      light: "#cbd5e1"
-    };
-
-    const DEFAULT_CAM_POS = { x: 0, y: 9.5, z: 24 };
-    const DEFAULT_CAM_TGT = { x: 0, y: -2.4, z: 0 };
-
-    let camPos = { ...DEFAULT_CAM_POS };
-    let camTgt = { ...DEFAULT_CAM_TGT };
-    let zoomAnim = null;
-
-    let cssW = 1000;
-    let cssH = 800;
-    let dpr = Math.min(window.devicePixelRatio || 1, 4);
-    let lastTs = performance.now();
-    let hitTargets = [];
-
-    function sub3(a, b) {
-      return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
-    }
-
-    function dot3(a, b) {
-      return a.x * b.x + a.y * b.y + a.z * b.z;
-    }
-
-    function cross3(a, b) {
-      return {
-        x: a.y * b.z - a.z * b.y,
-        y: a.z * b.x - a.x * b.z,
-        z: a.x * b.y - a.y * b.x
-      };
-    }
-
-    function norm3(v) {
-      const len = Math.hypot(v.x, v.y, v.z) || 1;
-      return { x: v.x / len, y: v.y / len, z: v.z / len };
-    }
-
-    function getBodyWorldPos(b) {
-      if (b.isSun) return { x: 0, y: 0, z: 0 };
-      const mobileScale = isMobileCache ? 0.78 : 1;
-      return {
-        x: Math.cos(b.angle) * b.orbitR * mobileScale,
-        y: b.yOffset,
-        z: Math.sin(b.angle) * b.orbitR * mobileScale
-      };
-    }
-
-    function updateFreeSatellite(dt) {
-      SATELLITE_GAME.steerPhase += dt * 0.0014;
-      const p = SATELLITE_GAME.pos;
-      const v = SATELLITE_GAME.vel;
-
-      const ax = Math.cos(SATELLITE_GAME.steerPhase * 1.13) * 0.0000018 - p.x * 0.00000035;
-      const ay = Math.sin(SATELLITE_GAME.steerPhase * 0.79) * 0.0000007 - p.y * 0.00000045;
-      const az = Math.sin(SATELLITE_GAME.steerPhase * 0.97) * 0.0000018 - p.z * 0.00000035;
-
-      v.x += ax * dt;
-      v.y += ay * dt;
-      v.z += az * dt;
-
-      const maxR = isMobileCache ? 10.5 : 14.5;
-      const rDist = Math.hypot(p.x, p.z);
-      if (rDist > maxR) {
-        v.x -= (p.x / rDist) * 0.000004 * dt;
-        v.z -= (p.z / rDist) * 0.000004 * dt;
-      }
-
-      const speed = Math.hypot(v.x, v.y, v.z);
-      const targetSpeed = 0.0044;
-      if (speed > 0.0001) {
-        const clamped = Math.min(0.0065, Math.max(0.0024, targetSpeed));
-        v.x = (v.x / speed) * clamped;
-        v.y = (v.y / speed) * (clamped * 0.25);
-        v.z = (v.z / speed) * clamped;
-      }
-
-      p.x += v.x * dt;
-      p.y = Math.max(-1.6, Math.min(2.4, p.y + v.y * dt));
-      p.z += v.z * dt;
-    }
-
-    function drawLitMoonSphere(sx, sy, radPx, lightDir2D, color) {
-      const len = Math.hypot(lightDir2D.x, lightDir2D.y) || 1;
-      const lx = lightDir2D.x / len;
-      const ly = lightDir2D.y / len;
-
-      const grad = sCtx.createRadialGradient(
-        sx + lx * radPx * 0.42,
-        sy + ly * radPx * 0.42,
-        radPx * 0.08,
-        sx,
-        sy,
-        radPx
-      );
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.45, color);
-      grad.addColorStop(1, "#111622");
-
-      sCtx.beginPath();
-      sCtx.arc(sx, sy, radPx, 0, Math.PI * 2);
-      sCtx.fillStyle = grad;
-      sCtx.fill();
-    }
-
-    function drawCleanSphere3D(sx, sy, radPx, body) {
-      const halo = sCtx.createRadialGradient(sx, sy, radPx * 0.75, sx, sy, radPx * 1.42);
-      halo.addColorStop(0, body.color + "33");
-      halo.addColorStop(1, body.color + "00");
-      sCtx.fillStyle = halo;
-      sCtx.beginPath();
-      sCtx.arc(sx, sy, radPx * 1.42, 0, Math.PI * 2);
-      sCtx.fill();
-
-      const lightOffsetX = -radPx * 0.36;
-      const lightOffsetY = -radPx * 0.36;
-      const grad = sCtx.createRadialGradient(
-        sx + lightOffsetX,
-        sy + lightOffsetY,
-        radPx * 0.08,
-        sx,
-        sy,
-        radPx * 1.05
-      );
-      grad.addColorStop(0, body.light || "#ffffff");
-      grad.addColorStop(0.35, body.color);
-      grad.addColorStop(0.85, body.dark || body.color);
-      grad.addColorStop(1, body.dark || body.color);
-
-      sCtx.beginPath();
-      sCtx.arc(sx, sy, radPx, 0, Math.PI * 2);
-      sCtx.fillStyle = grad;
-      sCtx.fill();
-    }
-
-    function startPlanetZoomThenScroll(targetId) {
-      if (zoomAnim) return;
-      const body = BODIES.find(b => b.id === targetId) || BODIES[0];
-      const p = getBodyWorldPos(body);
-
-      zoomAnim = {
-        targetId,
-        color: body.color,
-        startTime: performance.now(),
-        duration: 460,
-        fromPos: { ...camPos },
-        toPos: {
-          x: p.x * 0.9,
-          y: p.y + 1.1,
-          z: p.z + 2.6
-        },
-        fromTgt: { ...camTgt },
-        toTgt: { x: p.x, y: p.y, z: p.z }
-      };
-    }
-
-    function resizeSolarCanvas() {
-      isMobileCache = window.innerWidth <= 640;
-      cachedFontFamily = getComputedStyle(document.body).fontFamily;
-      const rect = solarCanvas.parentElement.getBoundingClientRect();
-      cssW = Math.max(280, rect.width);
-      cssH = Math.max(260, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 4);
-
-      solarCanvas.width = Math.round(cssW * dpr);
-      solarCanvas.height = Math.round(cssH * dpr);
-      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function drawSolar3D(now) {
-      const dt = Math.min(48, Math.max(1, now - lastTs));
-      lastTs = now;
-
-      if (zoomAnim) {
-        const rawT = Math.min(1, (now - zoomAnim.startTime) / zoomAnim.duration);
-        const ease = rawT < 0.5
-          ? 4 * rawT * rawT * rawT
-          : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
-
-        camPos.x = zoomAnim.fromPos.x + (zoomAnim.toPos.x - zoomAnim.fromPos.x) * ease;
-        camPos.y = zoomAnim.fromPos.y + (zoomAnim.toPos.y - zoomAnim.fromPos.y) * ease;
-        camPos.z = zoomAnim.fromPos.z + (zoomAnim.toPos.z - zoomAnim.fromPos.z) * ease;
-
-        camTgt.x = zoomAnim.fromTgt.x + (zoomAnim.toTgt.x - zoomAnim.fromTgt.x) * ease;
-        camTgt.y = zoomAnim.fromTgt.y + (zoomAnim.toTgt.y - zoomAnim.fromTgt.y) * ease;
-        camTgt.z = zoomAnim.fromTgt.z + (zoomAnim.toTgt.z - zoomAnim.fromTgt.z) * ease;
-
-        if (rawT >= 1) {
-          const doneId = zoomAnim.targetId;
-          const doneColor = zoomAnim.color;
-          zoomAnim = null;
-          camPos = { ...DEFAULT_CAM_POS };
-          camTgt = { ...DEFAULT_CAM_TGT };
-          triggerColorFlashThenScroll(doneId, doneColor);
-          requestAnimationFrame(drawSolar3D);
-          return;
-        }
-      }
-
-      sCtx.clearRect(0, 0, cssW, cssH);
-      const cx = cssW * 0.5;
-      const cy = cssH * 0.54;
-      const mobile = isMobileCache;
-      const focal = Math.min(cssW, cssH) * (mobile ? 0.86 : 0.94);
-
-      const forward = norm3(sub3(camTgt, camPos));
-      const worldUp = { x: 0, y: 1, z: 0 };
-      let right = cross3(forward, worldUp);
-      if (Math.hypot(right.x, right.y, right.z) < 0.001) {
-        right = { x: 1, y: 0, z: 0 };
-      } else {
-        right = norm3(right);
-      }
-      const up = cross3(right, forward);
-
-      function projectPoint(pt) {
-        const rel = sub3(pt, camPos);
-        const camX = dot3(rel, right);
-        const camY = dot3(rel, up);
-        const camZ = dot3(rel, forward);
-        if (camZ <= 0.15) return null;
-        const scale = focal / camZ;
-        return {
-          sx: cx + camX * scale,
-          sy: cy - camY * scale,
-          depth: camZ,
-          scale
-        };
-      }
-
-      const mobileScale = mobile ? 0.78 : 1;
-
-      BODIES.forEach(b => {
-        if (b.isSun) return;
-        const active = hoveredId === b.id;
-        const r = b.orbitR * mobileScale;
-        const segs = 110;
-
-        sCtx.beginPath();
-        let started = false;
-        for (let i = 0; i <= segs; i++) {
-          const a = (i / segs) * Math.PI * 2;
-          const p = projectPoint({
-            x: Math.cos(a) * r,
-            y: b.yOffset,
-            z: Math.sin(a) * r
-          });
-          if (!p) { started = false; continue; }
-          if (!started) { sCtx.moveTo(p.sx, p.sy); started = true; }
-          else sCtx.lineTo(p.sx, p.sy);
-        }
-        sCtx.strokeStyle = active ? b.color + "88" : "rgba(15, 19, 26, 0.13)";
-        sCtx.lineWidth = active ? 2.0 : 1.1;
-        sCtx.stroke();
-      });
-
-      const renderList = [];
-
-      BODIES.forEach(b => {
-        if (!b.isSun && !zoomAnim) {
-          const mult = hoveredId === b.id ? 0.5 : 1;
-          b.angle += b.speed * dt * mult;
-          if (b.moon) b.moon.angle += b.moon.speed * dt;
-        }
-        const worldPt = getBodyWorldPos(b);
-        const proj = projectPoint(worldPt);
-        if (!proj) return;
-
-        const isHovered = hoveredId === b.id;
-        const radScale = mobile ? 1.15 : 1;
-        const radPx = Math.max(6, b.radius3D * radScale * proj.scale * (isHovered ? 1.18 : 1));
-        renderList.push({
-          kind: "planet",
-          body: b,
-          worldPt,
-          sx: proj.sx,
-          sy: proj.sy,
-          depth: proj.depth,
-          radPx,
-          isHovered
-        });
-
-        if (b.moon) {
-          const mWorld = {
-            x: worldPt.x + Math.cos(b.moon.angle) * b.moon.r * mobileScale,
-            y: worldPt.y + 0.14,
-            z: worldPt.z + Math.sin(b.moon.angle) * b.moon.r * mobileScale
-          };
-          const mProj = projectPoint(mWorld);
-          if (mProj) {
-            const toPlanet = norm3(sub3(worldPt, mWorld));
-            const light2D = {
-              x: dot3(toPlanet, right),
-              y: -dot3(toPlanet, up)
-            };
-            renderList.push({
-              kind: "moon",
-              color: b.color,
-              light2D,
-              sx: mProj.sx,
-              sy: mProj.sy,
-              depth: mProj.depth,
-              radPx: Math.max(4, b.moon.rad3D * mProj.scale)
-            });
-          }
-        }
-      });
-
-      if (!zoomAnim) {
-        updateFreeSatellite(dt);
-      }
-      const satProj = projectPoint(SATELLITE_GAME.pos);
-      if (satProj) {
-        const isSatHovered = hoveredId === SATELLITE_GAME.id;
-        renderList.push({
-          kind: "satGame",
-          body: SATELLITE_GAME,
-          sx: satProj.sx,
-          sy: satProj.sy,
-          depth: satProj.depth,
-          radPx: Math.max(7, SATELLITE_GAME.radius3D * (mobile ? 1.2 : 1) * satProj.scale * (isSatHovered ? 1.2 : 1)),
-          isHovered: isSatHovered
-        });
-      }
-
-      renderList.sort((a, b) => b.depth - a.depth);
-      hitTargets = [];
-
-      renderList.forEach(item => {
-        if (item.kind === "moon") {
-          drawLitMoonSphere(item.sx, item.sy, item.radPx, item.light2D, item.color);
-          return;
-        }
-
-        const { body, sx, sy, radPx, isHovered } = item;
-
-        if (body.ring) {
-          sCtx.save();
-          sCtx.beginPath();
-          sCtx.ellipse(sx, sy, radPx * 1.9, radPx * 0.58, -0.24, 0, Math.PI * 2);
-          sCtx.strokeStyle = body.color + "88";
-          sCtx.lineWidth = 1.7;
-          sCtx.stroke();
-          sCtx.restore();
-        }
-
-        if (isHovered) {
-          sCtx.beginPath();
-          sCtx.arc(sx, sy, radPx + 6, 0, Math.PI * 2);
-          sCtx.strokeStyle = body.color + "77";
-          sCtx.lineWidth = 1.8;
-          sCtx.stroke();
-        }
-
-        drawCleanSphere3D(sx, sy, radPx, body);
-
-        sCtx.font = body.isSun
-          ? `700 ${mobile ? 12 : 13.5}px ${cachedFontFamily}`
-          : `700 ${mobile ? 11 : 12}px ${cachedFontFamily}`;
-        sCtx.textAlign = "center";
-        sCtx.fillStyle = isHovered ? body.color : "rgba(15, 19, 26, 0.9)";
-        const labelY = body.isSun ? sy + radPx + 16 : sy - radPx - 8;
-        sCtx.fillText(body.label, sx, labelY);
-
-        hitTargets.push({
-          id: body.id,
-          x: sx,
-          y: sy,
-          hitR: Math.max(mobile ? 28 : 22, radPx + (mobile ? 16 : 12)),
-          depth: item.depth
-        });
-      });
-
-      requestAnimationFrame(drawSolar3D);
-    }
-
-    function getHitAt(clientX, clientY) {
-      const rect = solarCanvas.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
-      const ordered = [...hitTargets].sort((a, b) => a.depth - b.depth);
-      for (let i = 0; i < ordered.length; i++) {
-        const t = ordered[i];
-        if (Math.hypot(px - t.x, py - t.y) <= t.hitR) return t.id;
-      }
-      return null;
-    }
-
-    solarCanvas.addEventListener("pointermove", e => {
-      hoveredId = getHitAt(e.clientX, e.clientY);
-      solarCanvas.style.cursor = hoveredId ? "pointer" : "default";
-    }, { passive: true });
-
-    solarCanvas.addEventListener("click", e => {
-      const id = getHitAt(e.clientX, e.clientY);
-      if (!id) return;
-      if (id === SATELLITE_GAME.id) {
-        openSatGameModal();
-      } else {
-        startPlanetZoomThenScroll(id);
-      }
-    });
-
-    window.addEventListener("resize", resizeSolarCanvas, { passive: true });
-    resizeSolarCanvas();
-    requestAnimationFrame(drawSolar3D);
-
-    /* Gioco semplice legato al satellite */
-    const satBackdrop = document.getElementById("sat-modal-backdrop");
-    const satCloseBtn = document.getElementById("sat-close-btn");
-    const satStartBtn = document.getElementById("sat-start-btn");
-    const satScoreEl = document.getElementById("sat-score");
-    const satBestEl = document.getElementById("sat-best");
-    const satTimeEl = document.getElementById("sat-time");
-    const satGameCanvas = document.getElementById("sat-game-canvas");
-    const gCtx = satGameCanvas.getContext("2d");
-
-    const SAT_BEST_KEY = "alemau_panoramica_sat_best_v1";
-    let satBest = parseInt(localStorage.getItem(SAT_BEST_KEY) || "0", 10) || 0;
-    satBestEl.textContent = String(satBest);
-
-    let gameActive = false;
-    let gameScore = 0;
-    let gameTimeLeft = 20;
-    let gameLastTs = 0;
-    let gameTimerAcc = 0;
-    let gameTargets = [];
-
-    function spawnTarget() {
-      const w = satGameCanvas.width;
-      const h = satGameCanvas.height;
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      const angle = Math.random() * Math.PI * 2;
-      const radius = 16 + Math.random() * 4;
-      const speed = (0.0014 + Math.random() * 0.0012) * (Math.random() < 0.5 ? 1 : -1);
-      const orbitDist = 36 + Math.random() * 62;
-      gameTargets.push({
-        cx,
-        cy,
-        orbitDist,
-        angle,
-        speed,
-        radius
-      });
-    }
-
-    function resetSatGame() {
-      gameScore = 0;
-      gameTimeLeft = 20;
-      gameTimerAcc = 0;
-      gameTargets = [];
-      satScoreEl.textContent = "0";
-      satTimeEl.textContent = "20s";
-      for (let i = 0; i < 4; i++) spawnTarget();
-    }
-
-    function openSatGameModal() {
-      satBackdrop.classList.add("open");
-      if (!gameActive) {
-        resetSatGame();
-        drawSatGameIdle();
-      }
-    }
-
-    function closeSatGameModal() {
-      gameActive = false;
-      satBackdrop.classList.remove("open");
-    }
-
-    satCloseBtn.addEventListener("click", closeSatGameModal);
-    satBackdrop.addEventListener("click", e => {
-      if (e.target === satBackdrop) closeSatGameModal();
-    });
-
-    satStartBtn.addEventListener("click", () => {
-      resetSatGame();
-      gameActive = true;
-      gameLastTs = performance.now();
-      requestAnimationFrame(loopSatGame);
-    });
-
-    function drawSatGameIdle() {
-      const w = satGameCanvas.width;
-      const h = satGameCanvas.height;
-      gCtx.clearRect(0, 0, w, h);
-
-      gCtx.fillStyle = "#8c96a6";
-      gCtx.beginPath();
-      gCtx.arc(w * 0.5, h * 0.5, 10, 0, Math.PI * 2);
-      gCtx.fill();
-
-      gCtx.fillStyle = "#0f131a";
-      gCtx.font = `700 13px ${cachedFontFamily}`;
-      gCtx.textAlign = "center";
-      gCtx.fillText("Premi 'Avvia partita' e colpisci i bersagli", w * 0.5, h - 18);
-    }
-
-    function loopSatGame(now) {
-      if (!gameActive) return;
-      const dt = Math.min(48, Math.max(1, now - gameLastTs));
-      gameLastTs = now;
-
-      gameTimerAcc += dt;
-      if (gameTimerAcc >= 1000) {
-        gameTimerAcc -= 1000;
-        gameTimeLeft = Math.max(0, gameTimeLeft - 1);
-        satTimeEl.textContent = `${gameTimeLeft}s`;
-        if (gameTimeLeft <= 0) {
-          gameActive = false;
-          if (gameScore > satBest) {
-            satBest = gameScore;
-            localStorage.setItem(SAT_BEST_KEY, String(satBest));
-            satBestEl.textContent = String(satBest);
-          }
-          drawSatGameOver();
-          return;
-        }
-      }
-
-      const w = satGameCanvas.width;
-      const h = satGameCanvas.height;
-      gCtx.clearRect(0, 0, w, h);
-
-      gCtx.fillStyle = "#0066ff";
-      gCtx.beginPath();
-      gCtx.arc(w * 0.5, h * 0.5, 9, 0, Math.PI * 2);
-      gCtx.fill();
-
-      gameTargets.forEach(t => {
-        t.angle += t.speed * dt;
-        const x = t.cx + Math.cos(t.angle) * t.orbitDist;
-        const y = t.cy + Math.sin(t.angle) * t.orbitDist;
-        t.px = x;
-        t.py = y;
-
-        gCtx.fillStyle = "#8c96a6";
-        gCtx.beginPath();
-        gCtx.arc(x, y, t.radius, 0, Math.PI * 2);
-        gCtx.fill();
-
-        gCtx.strokeStyle = "#ffffff";
-        gCtx.lineWidth = 2;
-        gCtx.beginPath();
-        gCtx.arc(x, y, t.radius - 4, 0, Math.PI * 2);
-        gCtx.stroke();
-      });
-
-      requestAnimationFrame(loopSatGame);
-    }
-
-    function drawSatGameOver() {
-      const w = satGameCanvas.width;
-      const h = satGameCanvas.height;
-      gCtx.fillStyle = "rgba(255, 255, 255, 0.88)";
-      gCtx.fillRect(0, 0, w, h);
-      gCtx.fillStyle = "#0f131a";
-      gCtx.font = `800 16px ${cachedFontFamily}`;
-      gCtx.textAlign = "center";
-      gCtx.fillText(`Tempo scaduto • Punti: ${gameScore}`, w * 0.5, h * 0.5 - 6);
-      gCtx.fillStyle = "#555e70";
-      gCtx.font = `600 12px ${cachedFontFamily}`;
-      gCtx.fillText("Premi 'Avvia partita' per rigiocare", w * 0.5, h * 0.5 + 18);
-    }
-
-    satGameCanvas.addEventListener("click", e => {
-      if (!gameActive) return;
-      const rect = satGameCanvas.getBoundingClientRect();
-      const scaleX = satGameCanvas.width / (rect.width || 1);
-      const scaleY = satGameCanvas.height / (rect.height || 1);
-      const clickX = (e.clientX - rect.left) * scaleX;
-      const clickY = (e.clientY - rect.top) * scaleY;
-
-      for (let i = gameTargets.length - 1; i >= 0; i--) {
-        const t = gameTargets[i];
-        if (Math.hypot(clickX - (t.px || 0), clickY - (t.py || 0)) <= t.radius + 10) {
-          gameTargets.splice(i, 1);
-          gameScore += 1;
-          satScoreEl.textContent = String(gameScore);
-          if (gameScore > satBest) {
-            satBest = gameScore;
-            localStorage.setItem(SAT_BEST_KEY, String(satBest));
-            satBestEl.textContent = String(satBest);
-          }
-          spawnTarget();
-          break;
-        }
-      }
-    });
-
-    /* Carosello Panoramica */
-    function mod(n, m) {
-      return ((n % m) + m) % m;
-    }
-
-    function renderPanoramica() {
-      const stage = document.getElementById("panoramica-track");
-      const hint = document.getElementById("pano-hint");
-      const rotator = document.getElementById("panoramica-rotator");
-      const prevBtn = document.getElementById("pano-prev");
-      const nextBtn = document.getElementById("pano-next");
-      const count = GIORNI.length;
-
-      const startIdx = getDeviceDayIndex();
-      let pos = startIdx;
-      let targetPos = startIdx;
-      let isDragging = false;
-      let dragStartX = 0;
-      let dragStartPos = 0;
-      let movedDuringDrag = false;
-      let lastReportedIdx = -1;
-
-      stage.innerHTML = GIORNI.map((d, idx) => `
-        <article class="pano-card" data-idx="${idx}">
-          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--line);">
-            <strong class="pano-card-title">${d.giorno}</strong>
-            <span style="font-family:var(--font-mono); font-size:0.76rem; color:var(--muted); font-weight:700;">${d.wd}</span>
-          </div>
-          <div class="pano-card-body">
-            <div><b style="color:var(--ink);">Lavoro:</b> ${d.lavoro}</div>
-            <div><b style="color:var(--ink);">Piscina:</b> ${d.piscina}</div>
-            <div><b style="color:var(--ink);">Palestra:</b> ${d.palestra}</div>
-            <div><b style="color:var(--ink);">Università:</b> ${d.uni}</div>
-          </div>
-        </article>
-      `).join("");
-
-      const cards = Array.from(stage.querySelectorAll(".pano-card"));
-
-      function updateLayout() {
-        const w = stage.clientWidth || 900;
-        const sideOffset = Math.min(280, w * 0.34);
-
-        cards.forEach((card, i) => {
-          const delta = mod(i - pos + count * 0.5, count) - count * 0.5;
-          const absD = Math.abs(delta);
-
-          if (absD > 2.2) {
-            card.style.opacity = "0";
-            card.style.pointerEvents = "none";
-            card.style.zIndex = "1";
-            card.style.transform = "translate3d(-50%, -50%, 0) scale(0.65)";
-            return;
-          }
-
-          const isCenter = absD < 0.35;
-          const x = delta * sideOffset;
-          const scale = Math.max(0.68, 1 - absD * 0.24);
-          const opacity = Math.max(0.24, 1 - absD * 0.46);
-          const zIndex = Math.round(40 - absD * 14);
-          const blurPx = Math.min(2.2, absD * 1.15);
-
-          card.style.opacity = opacity.toFixed(3);
-          card.style.zIndex = String(zIndex);
-          card.style.pointerEvents = absD < 1.35 ? "auto" : "none";
-          card.style.filter = absD > 0.06 ? `blur(${blurPx.toFixed(2)}px)` : "none";
-          card.style.boxShadow = isCenter
-            ? "0 14px 32px rgba(0, 102, 255, 0.12)"
-            : "0 4px 12px rgba(15, 19, 26, 0.04)";
-          card.style.background = isCenter ? "#ffffff" : "#f8f9fb";
-          card.style.transform = `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)})`;
-        });
-
-        const activeIdx = mod(Math.round(pos), count);
-        if (activeIdx !== lastReportedIdx) {
-          lastReportedIdx = activeIdx;
-          const activeDay = GIORNI[activeIdx];
-          hint.textContent = `${activeDay.giorno} (${activeDay.wd})`;
-          rotator.textContent = `${activeDay.giorno} // ${activeDay.wd}`;
-        }
-      }
-
-      let prevFrame = performance.now();
-      function animate(now) {
-        const frameFactor = Math.min(2.2, Math.max(0.4, (now - prevFrame) / 16.666));
-        prevFrame = now;
-
-        if (!isDragging) {
-          const alpha = 1 - Math.pow(1 - 0.14, frameFactor);
-          pos += (targetPos - pos) * alpha;
-          if (Math.abs(targetPos - pos) < 0.0005) pos = targetPos;
-        }
-        updateLayout();
-        requestAnimationFrame(animate);
-      }
-
-      prevBtn.addEventListener("click", () => { targetPos -= 1; });
-      nextBtn.addEventListener("click", () => { targetPos += 1; });
-
-      stage.addEventListener("pointerdown", e => {
-        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-        isDragging = true;
-        movedDuringDrag = false;
-        dragStartX = e.clientX;
-        dragStartPos = pos;
-        stage.setPointerCapture(e.pointerId);
-      });
-
-      stage.addEventListener("pointermove", e => {
-        if (!isDragging) return;
-        const dx = e.clientX - dragStartX;
-        if (Math.abs(dx) > 5) movedDuringDrag = true;
-        const stepPx = Math.min(250, (stage.clientWidth || 900) * 0.28);
-        pos = dragStartPos - dx / stepPx;
-        targetPos = pos;
-      });
-
-      function endDrag(e) {
-        if (!isDragging) return;
-        isDragging = false;
-        if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-        targetPos = Math.round(pos);
-      }
-
-      stage.addEventListener("pointerup", endDrag);
-      stage.addEventListener("pointercancel", endDrag);
-
-      cards.forEach((card, i) => {
-        card.addEventListener("click", () => {
-          if (movedDuringDrag) return;
-          const diff = mod(i - pos + count * 0.5, count) - count * 0.5;
-          targetPos = pos + diff;
-        });
-      });
-
-      window.addEventListener("resize", updateLayout, { passive: true });
-      updateLayout();
-      requestAnimationFrame(animate);
-    }
-
-    const revealSections = Array.from(document.querySelectorAll(".sec-reveal"));
-    const revealBgs = revealSections.map(sec => sec.querySelector(".media-bg"));
-
-    function updateParallax() {
-      updateHeroClockVisibility();
-      const vh = window.innerHeight || 800;
-      revealSections.forEach((sec, idx) => {
-        const rect = sec.getBoundingClientRect();
-        if (rect.top < vh * 0.98) {
-          sec.classList.add("is-in");
-        }
-        const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-        const clamped = Math.max(-1, Math.min(1, centerOffset));
-        const direction = idx % 2 === 0 ? 1 : -0.85;
-        const py = (clamped * 14 * direction).toFixed(1);
-        sec.style.setProperty("--parallax-y", `${py}px`);
-
-        const bg = revealBgs[idx];
-        if (bg) {
-          const bgShift = (-clamped * 9).toFixed(1);
-          bg.style.transform = `translate3d(0, ${bgShift}px, 0) scale(1.06)`;
-        }
-      });
-    }
-
-    function initSectionReveal() {
-      let ticking = false;
-      function onScroll() {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(() => {
-            updateParallax();
-            ticking = false;
-          });
-        }
-      }
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll, { passive: true });
-    }
-
-    /* Carosello Lavoro: giorno centrale senza sfondo sfocato e con giorni prima e dopo ben visibili */
-    function renderLavoro() {
-      const stage = document.getElementById("lavoro-track");
-      const hint = document.getElementById("lavoro-hint");
-      const rotator = document.getElementById("lavoro-rotator");
-      const prevBtn = document.getElementById("lavoro-prev");
-      const nextBtn = document.getElementById("lavoro-next");
-      const count = GIORNI.length;
-
-      const startIdx = getDeviceDayIndex();
-      let pos = startIdx;
-      let targetPos = startIdx;
-      let isDragging = false;
-      let dragStartX = 0;
-      let dragStartPos = 0;
-      let movedDuringDrag = false;
-      let lastReportedIdx = -1;
-
-      stage.innerHTML = GIORNI.map((d, idx) => {
-        const free = d.lavoro.toLowerCase() === "libero";
-        return `
-          <article class="lavoro-card" data-idx="${idx}" style="border-left:${free ? "4px solid var(--c-lavoro)" : "1px solid var(--line-strong)"};">
-            <div style="font-size:0.76rem; font-weight:700; color:var(--muted);">${d.giorno} • ${d.wd}</div>
-            <div style="font-size:1.12rem; font-weight:800; color:var(--ink); margin-top:4px;">${d.lavoro}</div>
-          </article>
-        `;
-      }).join("");
-
-      const cards = Array.from(stage.querySelectorAll(".lavoro-card"));
-
-      function updateLayout() {
-        const w = stage.clientWidth || 900;
-        const sideOffset = Math.min(265, w * 0.34);
-
-        cards.forEach((card, i) => {
-          const delta = mod(i - pos + count * 0.5, count) - count * 0.5;
-          const absD = Math.abs(delta);
-
-          if (absD > 2.2) {
-            card.style.opacity = "0";
-            card.style.pointerEvents = "none";
-            card.style.zIndex = "1";
-            card.style.transform = "translate3d(-50%, -50%, 0) scale(0.75)";
-            return;
-          }
-
-          const isCenter = absD < 0.35;
-          const x = delta * sideOffset;
-          const scale = Math.max(0.76, 1 - absD * 0.18);
-          const opacity = Math.max(0.72, 1 - absD * 0.16);
-          const zIndex = Math.round(40 - absD * 14);
-
-          card.style.opacity = opacity.toFixed(3);
-          card.style.zIndex = String(zIndex);
-          card.style.pointerEvents = absD < 1.35 ? "auto" : "none";
-          card.style.filter = "none";
-          card.style.boxShadow = isCenter
-            ? "0 12px 28px rgba(16, 185, 75, 0.14)"
-            : "0 4px 12px rgba(15, 19, 26, 0.05)";
-          card.style.transform = `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)})`;
-        });
-
-        const activeIdx = mod(Math.round(pos), count);
-        if (activeIdx !== lastReportedIdx) {
-          lastReportedIdx = activeIdx;
-          const activeDay = GIORNI[activeIdx];
-          hint.textContent = `${activeDay.giorno} (${activeDay.wd})`;
-          rotator.textContent = `${activeDay.giorno} // ${activeDay.lavoro}`;
-        }
-      }
-
-      let prevFrame = performance.now();
-      function animate(now) {
-        const frameFactor = Math.min(2.2, Math.max(0.4, (now - prevFrame) / 16.666));
-        prevFrame = now;
-
-        if (!isDragging) {
-          const alpha = 1 - Math.pow(1 - 0.14, frameFactor);
-          pos += (targetPos - pos) * alpha;
-          if (Math.abs(targetPos - pos) < 0.0005) pos = targetPos;
-        }
-        updateLayout();
-        requestAnimationFrame(animate);
-      }
-
-      prevBtn.addEventListener("click", () => { targetPos -= 1; });
-      nextBtn.addEventListener("click", () => { targetPos += 1; });
-
-      stage.addEventListener("pointerdown", e => {
-        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-        isDragging = true;
-        movedDuringDrag = false;
-        dragStartX = e.clientX;
-        dragStartPos = pos;
-        stage.setPointerCapture(e.pointerId);
-      });
-
-      stage.addEventListener("pointermove", e => {
-        if (!isDragging) return;
-        const dx = e.clientX - dragStartX;
-        if (Math.abs(dx) > 5) movedDuringDrag = true;
-        const stepPx = Math.min(240, (stage.clientWidth || 900) * 0.28);
-        pos = dragStartPos - dx / stepPx;
-        targetPos = pos;
-      });
-
-      function endDrag(e) {
-        if (!isDragging) return;
-        isDragging = false;
-        if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-        targetPos = Math.round(pos);
-      }
-
-      stage.addEventListener("pointerup", endDrag);
-      stage.addEventListener("pointercancel", endDrag);
-
-      cards.forEach((card, i) => {
-        card.addEventListener("click", () => {
-          if (movedDuringDrag) return;
-          const diff = mod(i - pos + count * 0.5, count) - count * 0.5;
-          targetPos = pos + diff;
-        });
-      });
-
-      window.addEventListener("resize", updateLayout, { passive: true });
-      updateLayout();
-      requestAnimationFrame(animate);
-    }
-
-    /* Piscina: 1 = più leggero, 5 = più pesante (+15% rispetto al ciclo precedente, zero delfino) */
-    const LIVELLI_PISCINA = {
-      1: {
-        titolo: "Livello 1 (~60 min) — Più Leggero (+15%)",
-        tag: "Leggero (+15%)",
-        riscaldamento: "10 min: mobilità dolce delle spalle a bordo vasca + 4 vasche sciolte (2 dorso, 2 rana o stile libero) fermandoti ogni 2 vasche per 40–45\".",
-        lavoro: "Fai 2 giri di: 2–3 vasche stile libero comode (1' di riposo tra i tratti) + 6–7 vasche tra dorso e rana (pausa di 45\" ogni 2 vasche) + 1'30\" di recupero tra i due giri.",
-        defaticamento: "6–8 min: 2 vasche molto sciolte a dorso o rana + stretching leggero di collo, spalle e schiena."
-      },
-      2: {
-        titolo: "Livello 2 (~60 min) — Leggero-Medio (+15%)",
-        tag: "Leggero-Medio (+15%)",
-        riscaldamento: "10 min: circoli e attivazione spalle + 4 vasche facili (stile libero e dorso) con 35–40\" di pausa ogni 2 vasche.",
-        lavoro: "Fai 2 giri di: 3 vasche stile libero controllate (55\" di riposo tra i tratti) + 7 vasche tra dorso e rana (pausa di 40\" ogni 2 vasche) + 1'30\" di recupero tra i giri.",
-        defaticamento: "6–8 min: 2 vasche lente a dorso e rana + respirazione calma a bordo vasca."
-      },
-      3: {
-        titolo: "Livello 3 (~60 min) — Intermedio (+15%)",
-        tag: "Intermedio (+15%)",
-        riscaldamento: "10 min: mobilità spalle + 4 vasche progressive (2 stile libero, 2 dorso/rana) fermandoti ogni 2 vasche per 30–35\".",
-        lavoro: "Fai 2 giri di: 3–4 vasche stile libero costanti (50\" di riposo tra i tratti) + 7–8 vasche tra dorso e rana (pausa di 35\" ogni 2 vasche) + 1'30\" di recupero tra i giri.",
-        defaticamento: "6–8 min: 2 vasche sciolte a dorso o rana + allungamento leggero di spalle e dorsali."
-      },
-      4: {
-        titolo: "Livello 4 (~60 min) — Medio-Pesante (+15%)",
-        tag: "Medio-Pesante (+15%)",
-        riscaldamento: "10 min: attivazione spalle + 4 vasche in progressione (stile libero e dorso) fermandoti ogni 2 vasche per 25\".",
-        lavoro: "Fai 2 giri di: 4 vasche stile libero a ritmo medio-sostenuto (45\" di riposo tra i tratti) + 8 vasche tra dorso e rana (pausa di 30–35\" ogni 2 vasche) + 1'30\" di recupero tra i giri.",
-        defaticamento: "6–8 min: 2 vasche lente a dorso/rana per far scendere i battiti + scioglimento delle spalle."
-      },
-      5: {
-        titolo: "Livello 5 (~60 min) — Più Pesante del Ciclo (+15%)",
-        tag: "Più Pesante (+15%)",
-        riscaldamento: "10 min: riscaldamento completo spalle + 4 vasche graduali (stile libero, dorso e rana) con pause di 20\" ogni 2 vasche.",
-        lavoro: "Fai 2 giri di: 4–5 vasche stile libero a passo deciso con cambi di ritmo controllati (40–45\" di riposo) + 9 vasche tra dorso e rana (pausa di 30\" ogni 2–3 vasche) + 1'30\" di recupero tra i giri.",
-        defaticamento: "6–8 min: 2 vasche leggere a dorso/rana senza strappi + allungamento dolce di spalle, petto e schiena."
-      }
-    };
-
-    function renderPiscina(lvl) {
-      const item = LIVELLI_PISCINA[lvl];
-      document.getElementById("pool-chip").textContent = `Livello ${lvl} / 5 • ${item.tag}`;
-      document.getElementById("pool-output").innerHTML = `
-        <strong style="color:var(--ink); font-size:0.98rem;">${item.titolo}</strong>
-        <div class="pool-box"><b>Riscaldamento:</b> ${item.riscaldamento}</div>
-        <div class="pool-box"><b>Vasche e riposi:</b> ${item.lavoro}</div>
-        <div class="pool-box"><b>Defaticamento:</b> ${item.defaticamento}</div>
-      `;
-    }
-
-    document.getElementById("pool-levels").addEventListener("click", e => {
-      const btn = e.target.closest(".lvl-pill");
-      if (!btn) return;
-      document.querySelectorAll(".lvl-pill").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderPiscina(btn.dataset.lvl);
-    });
-
-    /* Piano cibo giorno per giorno (60 kg, 170 cm, 21 anni, piscina 2-3x, palestra 2-3x, 4h lavoro + uni) */
-    const PIANO_CIBO_GIORNI = [
-      {
-        giorno: "Lunedì",
-        pranzoVarianti: [
-          "Pasta (100 g) con pomodorini e basilico + zucchine e melanzane grigliate",
-          "Pasta (100 g) con tonno e pomodorini + broccoli al vapore e insalata verde",
-          "Pasta (100 g) con zucchine a rondelle + spinaci saltati leggeri"
-        ],
-        cenaVarianti: [
-          "Pollo alla piastra (160 g) + bietole e carote lesse",
-          "Carne rossa magra a fette (150 g) alla piastra + zucchine grigliate e rucola",
-          "Pollo alle erbe (160 g) + pomodori, cetrioli e lattuga"
-        ]
-      },
-      {
-        giorno: "Martedì",
-        pranzoVarianti: [
-          "Riso (100 g) con piselli (110 g) + zucchine e carote",
-          "Riso (100 g) con pollo (130 g) + broccoli e pomodorini",
-          "Riso (100 g) con piselli (110 g) + spinaci e finocchi"
-        ],
-        cenaVarianti: [
-          "Insalata mista (lattuga, pomodori, cetrioli) con tonno o uova + pane (50 g)",
-          "Carne rossa a fette (150 g) + insalata verde, pomodorini e ravanelli",
-          "Insalata grande con legumi (ceci/fagioli 100 g) + zucchine e carote grattugiate"
-        ]
-      },
-      {
-        giorno: "Mercoledì",
-        pranzoVarianti: [
-          "Pasta (100 g) con broccoli + melanzane e pomodorini",
-          "Pasta (100 g) con zucchine e menta + insalata mista",
-          "Pasta (100 g) con tonno e pomodorini + bietole o spinaci"
-        ],
-        cenaVarianti: [
-          "Carne rossa a fette (150 g) + broccoli o cavolfiore al vapore",
-          "Pollo al limone (160 g) + zucchine e peperoni grigliati",
-          "Carne rossa magra a fette (150 g) + insalata mista e finocchi"
-        ]
-      },
-      {
-        giorno: "Giovedì",
-        pranzoVarianti: [
-          "Insalata mista (lattuga, carote, pomodori) con pollo (140 g) + pane (50 g)",
-          "Insalata verde e cetrioli con tonno o uova + pane (50 g)",
-          "Insalata croccante (radicchio, lattuga, pomodorini) con legumi (100 g) + pane (50 g)"
-        ],
-        cenaVarianti: [
-          "Riso (90 g) con piselli (110 g) + zucchine e spinaci",
-          "Riso (90 g) con pollo (150 g) + carote e fagiolini",
-          "Riso (90 g) con piselli (110 g) + pomodorini e rucola"
-        ]
-      },
-      {
-        giorno: "Venerdì",
-        pranzoVarianti: [
-          "Pasta (100 g) con pomodorini e basilico + zucchine trifolate leggere",
-          "Pasta (100 g) con tonno + melanzane e pomodori",
-          "Pasta (100 g) con broccoli + insalata verde e carote"
-        ],
-        cenaVarianti: [
-          "Pollo (160 g) + spinaci e zucchine",
-          "Carne rossa a fette (150 g) + bietole e pomodori",
-          "Pollo alle spezie dolci (160 g) + lattuga, cetrioli e carote"
-        ]
-      },
-      {
-        giorno: "Sabato",
-        pranzoVarianti: [
-          "Riso (100 g) con piselli (110 g) + zucchine e pomodorini",
-          "Riso (100 g) con pollo (140 g) + broccoli e carote",
-          "Riso (100 g) con piselli (110 g) + spinaci e finocchi"
-        ],
-        cenaVarianti: [
-          "Carne rossa a fette (150 g) + lattuga, pomodori e cetrioli",
-          "Insalata mista con tonno o pollo (140 g) + carote e ravanelli",
-          "Insalata grande con uova o legumi + zucchine e rucola"
-        ]
-      },
-      {
-        giorno: "Domenica",
-        pranzoVarianti: [
-          "Pollo (160 g) con riso (80 g) + zucchine e pomodorini",
-          "Carne rossa a fette (150 g) con riso (80 g) + broccoli e carote",
-          "Pollo (160 g) con riso (80 g) + spinaci e insalata mista"
-        ],
-        cenaVarianti: [
-          "Pasta (90 g) con pomodorini e basilico + zucchine o melanzane",
-          "Pasta (90 g) con tonno + insalata verde e cetrioli",
-          "Insalata mista (lattuga, pomodori, carote, finocchi) con pollo o tonno"
-        ]
-      }
-    ];
-
-    function renderCiboCarousel() {
-      const stage = document.getElementById("cibo-track");
-      const hint = document.getElementById("cibo-hint");
-      const rotator = document.getElementById("cibo-rotator");
-      const prevBtn = document.getElementById("cibo-prev");
-      const nextBtn = document.getElementById("cibo-next");
-      const count = PIANO_CIBO_GIORNI.length;
-
-      const todayWd = new Date().getDay();
-      const startIdx = todayWd === 0 ? 6 : todayWd - 1;
-      const variantIdx = PIANO_CIBO_GIORNI.map(() => 0);
-
-      let pos = startIdx;
-      let targetPos = startIdx;
-      let isDragging = false;
-      let dragStartX = 0;
-      let dragStartPos = 0;
-      let movedDuringDrag = false;
-      let lastReportedIdx = -1;
-
-      function buildCardInner(d, idx) {
-        const v = variantIdx[idx] % d.pranzoVarianti.length;
-        const pranzo = d.pranzoVarianti[v];
-        const cena = d.cenaVarianti[v % d.cenaVarianti.length];
-        return `
-          <div class="cibo-card-top">
-            <strong class="cibo-card-title">${d.giorno}</strong>
-            <button type="button" class="refresh-circle cibo-reload-btn" data-day-idx="${idx}" title="Cambia variante e verdure" aria-label="Cambia variante e verdure">↻</button>
-          </div>
-          <div class="cibo-meal-list">
-            <div class="cibo-meal-row"><b>Mattina:</b> Yogurt</div>
-            <div class="cibo-meal-row"><b>Pranzo:</b> ${pranzo}</div>
-            <div class="cibo-meal-row"><b>Cena:</b> ${cena}</div>
-          </div>
-        `;
-      }
-
-      stage.innerHTML = PIANO_CIBO_GIORNI.map((d, idx) => `
-        <article class="cibo-card" data-idx="${idx}">${buildCardInner(d, idx)}</article>
-      `).join("");
-
-      const cards = Array.from(stage.querySelectorAll(".cibo-card"));
-
-      stage.addEventListener("click", e => {
-        const btn = e.target.closest(".cibo-reload-btn");
-        if (!btn) return;
-        e.stopPropagation();
-        const dayIdx = Number(btn.dataset.dayIdx);
-        variantIdx[dayIdx] = (variantIdx[dayIdx] + 1) % PIANO_CIBO_GIORNI[dayIdx].pranzoVarianti.length;
-        cards[dayIdx].innerHTML = buildCardInner(PIANO_CIBO_GIORNI[dayIdx], dayIdx);
-      });
-
-      function updateLayout() {
-        const w = stage.clientWidth || 900;
-        const sideOffset = Math.min(280, w * 0.34);
-
-        cards.forEach((card, i) => {
-          const delta = mod(i - pos + count * 0.5, count) - count * 0.5;
-          const absD = Math.abs(delta);
-
-          if (absD > 2.2) {
-            card.style.opacity = "0";
-            card.style.pointerEvents = "none";
-            card.style.zIndex = "1";
-            card.style.transform = "translate3d(-50%, -50%, 0) scale(0.65)";
-            return;
-          }
-
-          const isCenter = absD < 0.35;
-          const x = delta * sideOffset;
-          const scale = Math.max(0.68, 1 - absD * 0.24);
-          const opacity = Math.max(0.24, 1 - absD * 0.46);
-          const zIndex = Math.round(40 - absD * 14);
-          const blurPx = Math.min(2.2, absD * 1.15);
-
-          card.style.opacity = opacity.toFixed(3);
-          card.style.zIndex = String(zIndex);
-          card.style.pointerEvents = absD < 1.35 ? "auto" : "none";
-          card.style.filter = absD > 0.06 ? `blur(${blurPx.toFixed(2)}px)` : "none";
-          card.style.boxShadow = isCenter
-            ? "0 14px 32px rgba(255, 140, 0, 0.14)"
-            : "0 4px 12px rgba(15, 19, 26, 0.04)";
-          card.style.background = isCenter ? "#ffffff" : "#f8f9fb";
-          card.style.transform = `translate3d(-50%, -50%, 0) translate3d(${x.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)})`;
-        });
-
-        const activeIdx = mod(Math.round(pos), count);
-        if (activeIdx !== lastReportedIdx) {
-          lastReportedIdx = activeIdx;
-          const activeDay = PIANO_CIBO_GIORNI[activeIdx];
-          rotator.textContent = activeDay.giorno;
-          hint.textContent = `${activeDay.giorno} • 60 kg • 170 cm`;
-        }
-      }
-
-      let prevFrame = performance.now();
-      function animate(now) {
-        const frameFactor = Math.min(2.2, Math.max(0.4, (now - prevFrame) / 16.666));
-        prevFrame = now;
-
-        if (!isDragging) {
-          const alpha = 1 - Math.pow(1 - 0.14, frameFactor);
-          pos += (targetPos - pos) * alpha;
-          if (Math.abs(targetPos - pos) < 0.0005) pos = targetPos;
-        }
-        updateLayout();
-        requestAnimationFrame(animate);
-      }
-
-      prevBtn.addEventListener("click", () => { targetPos -= 1; });
-      nextBtn.addEventListener("click", () => { targetPos += 1; });
-
-      stage.addEventListener("pointerdown", e => {
-        if (e.target.closest(".cibo-reload-btn")) return;
-        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-        isDragging = true;
-        movedDuringDrag = false;
-        dragStartX = e.clientX;
-        dragStartPos = pos;
-        stage.setPointerCapture(e.pointerId);
-      });
-
-      stage.addEventListener("pointermove", e => {
-        if (!isDragging) return;
-        const dx = e.clientX - dragStartX;
-        if (Math.abs(dx) > 5) movedDuringDrag = true;
-        const stepPx = Math.min(250, (stage.clientWidth || 900) * 0.28);
-        pos = dragStartPos - dx / stepPx;
-        targetPos = pos;
-      });
-
-      function endDrag(e) {
-        if (!isDragging) return;
-        isDragging = false;
-        if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-        targetPos = Math.round(pos);
-      }
-
-      stage.addEventListener("pointerup", endDrag);
-      stage.addEventListener("pointercancel", endDrag);
-
-      cards.forEach((card, i) => {
-        card.addEventListener("click", () => {
-          if (movedDuringDrag) return;
-          const diff = mod(i - pos + count * 0.5, count) - count * 0.5;
-          targetPos = pos + diff;
-        });
-      });
-
-      window.addEventListener("resize", updateLayout, { passive: true });
-      updateLayout();
-      requestAnimationFrame(animate);
-    }
-
-    const palestraRot = document.getElementById("palestra-rotator");
-    const palestraSteps = [
-      "1. Schiena & Tirate // Fine: Addominali",
-      "2. Spinta & Spalle Protette // Fine: Addominali",
-      "3. Gambe // Fine: Addominali"
-    ];
-    let pIdx = 0;
-    setInterval(() => {
-      pIdx = (pIdx + 1) % palestraSteps.length;
-      palestraRot.textContent = palestraSteps[pIdx];
-    }, 2800);
-
-    const UNI_GOAL_KEY = "alemau_panoramica_uni_goals_v1";
-    const UNI_GOAL_TOTAL = 23;
-
-    function readUniGoal() {
-      const saved = localStorage.getItem(UNI_GOAL_KEY);
-      const val = saved !== null ? parseInt(saved, 10) : 5;
-      return Number.isFinite(val) ? Math.min(Math.max(val, 0), UNI_GOAL_TOTAL) : 5;
-    }
-
-    function renderUniGoal() {
-      const current = readUniGoal();
-      const pct = Math.round((current / UNI_GOAL_TOTAL) * 100);
-      const exactPct = ((current / UNI_GOAL_TOTAL) * 100).toFixed(2);
-      const remaining = UNI_GOAL_TOTAL - current;
-
-      document.getElementById("uni-goal-chip").textContent = `${current} / ${UNI_GOAL_TOTAL} • ${pct}%`;
-      document.getElementById("uni-goal-fill").style.width = `${exactPct}%`;
-      document.getElementById("uni-goal-track").setAttribute("aria-valuenow", current);
-      document.getElementById("uni-goal-text").textContent = remaining > 0
-        ? `Completati ${current} esami/obiettivi su ${UNI_GOAL_TOTAL} (mancano ${remaining})`
-        : `Tutti i ${UNI_GOAL_TOTAL} obiettivi completati!`;
-    }
-
-    document.getElementById("uni-goal-dec").addEventListener("click", () => {
-      localStorage.setItem(UNI_GOAL_KEY, Math.max(0, readUniGoal() - 1));
-      renderUniGoal();
-    });
-
-    document.getElementById("uni-goal-inc").addEventListener("click", () => {
-      localStorage.setItem(UNI_GOAL_KEY, Math.min(UNI_GOAL_TOTAL, readUniGoal() + 1));
-      renderUniGoal();
-    });
-
-    const NOTES_KEY = "alemau_panoramica_notes_v1";
-    const notesListEl = document.getElementById("notes-list");
-
-    function readNotes() { return JSON.parse(localStorage.getItem(NOTES_KEY) || "[]"); }
-    function writeNotes(arr) { localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); }
-
-    function renderNotes() {
-      const items = readNotes();
-      notesListEl.innerHTML = items.map(it => `
-        <div class="notes-item">
-          <span>${escapeHtml(it.text)}</span>
-          <button type="button" class="del-note" data-id="${it.id}" title="Elimina">✕</button>
-        </div>
-      `).join("");
-    }
-
-    notesListEl.addEventListener("click", e => {
-      const btn = e.target.closest(".del-note");
-      if (!btn) return;
-      const id = Number(btn.dataset.id);
-      writeNotes(readNotes().filter(it => it.id !== id));
-      renderNotes();
-    });
-
-    document.getElementById("notes-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const val = notesInputEl.value.trim();
-      if (!val) return;
-      const items = readNotes();
-      items.unshift({ id: Date.now(), text: val });
-      writeNotes(items);
-      notesInputEl.value = "";
-      renderNotes();
-    });
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && satBackdrop.classList.contains("open")) {
-        closeSatGameModal();
-      }
-    });
-
-    renderPanoramica();
-    initSectionReveal();
-    renderLavoro();
-    renderPiscina(1);
-    renderCiboCarousel();
-    renderUniGoal();
+    const idx = mod(Math.round(pos), count);
+    if (idx !== lastActive) { lastActive = idx; onActive(idx); }
+  }
+  function tick() {
+    raf = 0;
+    if (!drag) { pos += (target - pos) * 0.18; if (Math.abs(target - pos) < 0.001) pos = target; }
+    layout();
+    if (drag || pos !== target) raf = requestAnimationFrame(tick);
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+  prev.addEventListener("click", () => { target = Math.round(target) - 1; kick(); });
+  next.addEventListener("click", () => { target = Math.round(target) + 1; kick(); });
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    drag = { x: e.clientX, pos }; moved = false;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) moved = true;
+    pos = drag.pos - dx / Math.min(250, (stage.clientWidth || 900) * 0.28);
+    target = pos; kick();
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    drag = null;
+    if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+    target = Math.round(pos); kick();
+  };
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-i]");
+    if (!card || moved || e.target.closest("button")) return;
+    target = pos + (mod(+card.dataset.i - pos + count / 2, count) - count / 2);
+    kick();
+  });
+  window.addEventListener("resize", layout, { passive: true });
+  layout();
+  return { cards };
+}
+
+/* ═════════ PANORAMICA / LAVORO / CIBO ═════════ */
+(function () {
+  const hint = $("pano-hint"), rotator = $("panoramica-rotator");
+  const row = (l, v) => `<div><b style="color:var(--ink)">${l}:</b> ${v}</div>`;
+  createCarousel({
+    stage: $("panoramica-track"), prev: $("pano-prev"), next: $("pano-next"), count: GIORNI.length, start: todayIndex(),
+    cardClass: "pano-card", glow: "rgba(0,102,255,.12)",
+    render: (i) => { const g = GIORNI[i]; return `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)">
+        <strong class="pano-card-title">${dayLabel(g.iso)}</strong>
+        <span style="font-family:var(--font-mono);font-size:.76rem;color:var(--muted);font-weight:700">${weekday(g.iso)}</span></div>
+      <div class="pano-card-body">${row("Lavoro", g.lavoro)}${row("Piscina", g.piscina)}${row("Palestra", g.palestra)}${row("Università", g.uni)}</div>`; },
+    onActive: (i) => { const g = GIORNI[i]; hint.textContent = `${dayLabel(g.iso)} (${weekday(g.iso)})`; rotator.textContent = `${dayLabel(g.iso)} // ${weekday(g.iso)}`; }
+  });
+})();
+
+(function () {
+  const hint = $("lavoro-hint"), rotator = $("lavoro-rotator");
+  createCarousel({
+    stage: $("lavoro-track"), prev: $("lavoro-prev"), next: $("lavoro-next"), count: GIORNI.length, start: todayIndex(),
+    cardClass: "lavoro-card", glow: "rgba(16,185,75,.14)", sideMax: 265, scaleStep: 0.18, minScale: 0.76, fade: 0.16, minOpacity: 0.72, blur: 0,
+    render: (i) => { const g = GIORNI[i]; return `
+      <div style="font-size:.76rem;font-weight:700;color:var(--muted)">${dayLabel(g.iso)} • ${weekday(g.iso)}</div>
+      <div style="font-size:1.12rem;font-weight:800;margin-top:4px">${g.lavoro}</div>`; },
+    onActive: (i) => { const g = GIORNI[i]; hint.textContent = `${dayLabel(g.iso)} (${weekday(g.iso)})`; rotator.textContent = `${dayLabel(g.iso)} // ${g.lavoro}`; }
+  });
+})();
+
+(function () {
+  const hint = $("cibo-hint"), rotator = $("cibo-rotator"), variante = PIANO_CIBO.map(() => 0);
+  const inner = (i) => { const d = PIANO_CIBO[i], v = variante[i]; return `
+    <div class="cibo-card-top"><strong class="cibo-card-title">${d.giorno}</strong>
+      <button type="button" class="refresh-circle" data-reload="${i}" title="Cambia variante" aria-label="Cambia variante">↻</button></div>
+    <div class="cibo-meal-list">
+      <div class="cibo-meal-row"><b>Mattina:</b> Yogurt</div>
+      <div class="cibo-meal-row"><b>Pranzo:</b> ${d.pranzo[v % d.pranzo.length]}</div>
+      <div class="cibo-meal-row"><b>Cena:</b> ${d.cena[v % d.cena.length]}</div></div>`; };
+  const { cards } = createCarousel({
+    stage: $("cibo-track"), prev: $("cibo-prev"), next: $("cibo-next"), count: PIANO_CIBO.length, start: (new Date().getDay() + 6) % 7,
+    cardClass: "cibo-card", glow: "rgba(255,140,0,.14)", render: inner,
+    onActive: (i) => { rotator.textContent = PIANO_CIBO[i].giorno; hint.textContent = `${PIANO_CIBO[i].giorno} • 60 kg • 170 cm`; }
+  });
+  $("cibo-track").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-reload]");
+    if (!btn) return;
+    const i = +btn.dataset.reload;
+    variante[i] = (variante[i] + 1) % 3;
+    cards[i].innerHTML = inner(i);
+  });
+})();
+
+/* ═════════ PALESTRA / PISCINA / UNIVERSITÀ ═════════ */
+(function () {
+  $("palestra-grid").innerHTML = PALESTRA.map((s) => `
+    <div class="apple-card"><div class="card-top"><h3>${s.titolo}</h3><span class="chip">${s.chip}</span></div>
+    <ul class="step-rows">${s.righe.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul></div>`).join("");
+  let i = 0; const rot = $("palestra-rotator");
+  const rotText = () => `${PALESTRA[i].titolo} // Fine: Addominali`;
+  rot.textContent = rotText();
+  setInterval(() => { i = (i + 1) % PALESTRA.length; rot.textContent = rotText(); }, 2800);
+
+  const levels = $("pool-levels");
+  levels.innerHTML = Object.keys(LIVELLI_PISCINA).map((n) => `<button class="lvl-pill${n === "1" ? " active" : ""}" data-lvl="${n}">Livello ${n}</button>`).join("");
+  function renderPiscina(n) {
+    const p = LIVELLI_PISCINA[n];
+    $("pool-chip").textContent = `Livello ${n} / 5 • ${p.tag}`;
+    $("pool-output").innerHTML = `
+      <strong style="font-size:.98rem">Livello ${n} (~60 min) — ${p.tag}</strong>
+      <div class="pool-box"><b>Riscaldamento:</b> 10 min: mobilità spalle + 4 vasche progressive (stile libero e dorso/rana), con ${p.scald} di pausa ogni 2 vasche.</div>
+      <div class="pool-box"><b>Vasche e riposi:</b> 2 giri di: ${p.sl} vasche stile libero (${p.slRip} di riposo tra i tratti) + ${p.dr} vasche tra dorso e rana (pausa di ${p.drRip} ogni 2 vasche) + 1'30" di recupero tra i giri.</div>
+      <div class="pool-box"><b>Defaticamento:</b> 6–8 min: 2 vasche lente a dorso o rana + stretching leggero di spalle e schiena.</div>`;
+  }
+  levels.addEventListener("click", (e) => {
+    const btn = e.target.closest(".lvl-pill");
+    if (!btn) return;
+    levels.querySelectorAll(".lvl-pill").forEach((b) => b.classList.toggle("active", b === btn));
+    renderPiscina(btn.dataset.lvl);
+  });
+  renderPiscina("1");
+
+  $("uni-grid").innerHTML = Object.entries(UNI_ORARI).map(([g, lez]) =>
+    `<div class="uni-box"><h3>${g}</h3>${lez.map((l) => `<div class="uni-lesson-line">${l}</div>`).join("")}</div>`).join("");
+})();
+
+/* ═════════ OBIETTIVI UNI E NOTE ═════════ */
+(function () {
+  const GOAL_KEY = "alemau_panoramica_uni_goals_v1", NOTES_KEY = "alemau_panoramica_notes_v1";
+  const readGoal = () => { const v = parseInt(store.get(GOAL_KEY, 5), 10); return Number.isFinite(v) ? Math.min(Math.max(v, 0), UNI_TOTALE_ESAMI) : 5; };
+  function renderGoal() {
+    const n = readGoal(), pct = (n / UNI_TOTALE_ESAMI) * 100, left = UNI_TOTALE_ESAMI - n;
+    $("uni-goal-chip").textContent = `${n} / ${UNI_TOTALE_ESAMI} • ${Math.round(pct)}%`;
+    $("uni-goal-fill").style.width = `${pct.toFixed(2)}%`;
+    $("uni-goal-track").setAttribute("aria-valuemax", UNI_TOTALE_ESAMI);
+    $("uni-goal-track").setAttribute("aria-valuenow", n);
+    $("uni-goal-text").textContent = left > 0 ? `Completati ${n} esami/obiettivi su ${UNI_TOTALE_ESAMI} (mancano ${left})` : `Tutti i ${UNI_TOTALE_ESAMI} obiettivi completati!`;
+  }
+  $("uni-goal-dec").addEventListener("click", () => { store.set(GOAL_KEY, Math.max(0, readGoal() - 1)); renderGoal(); });
+  $("uni-goal-inc").addEventListener("click", () => { store.set(GOAL_KEY, Math.min(UNI_TOTALE_ESAMI, readGoal() + 1)); renderGoal(); });
+  renderGoal();
+
+  const input = $("notes-input"), list = $("notes-list");
+  const readNotes = () => { const n = store.get(NOTES_KEY, []); return Array.isArray(n) ? n : []; };
+  const renderNotes = () => { list.innerHTML = readNotes().map((n) => `<div class="notes-item"><span>${esc(n.text)}</span><button type="button" class="del-note" data-id="${n.id}" title="Elimina">✕</button></div>`).join(""); };
+  list.addEventListener("click", (e) => {
+    const btn = e.target.closest(".del-note");
+    if (!btn) return;
+    store.set(NOTES_KEY, readNotes().filter((n) => n.id !== Number(btn.dataset.id)));
     renderNotes();
-    updateParallax();
-  </script>
+  });
+  $("notes-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    store.set(NOTES_KEY, [{ id: Date.now(), text }, ...readNotes()]);
+    input.value = ""; renderNotes();
+  });
+  input.addEventListener("focus", () => document.body.classList.add("notes-typing"));
+  input.addEventListener("blur", () => document.body.classList.remove("notes-typing"));
+  renderNotes();
+})();
+
+/* ═════════ OROLOGIO (una volta al secondo) ═════════ */
+(function () {
+  const canvas = $("analog-clock-canvas"), ctx = canvas.getContext("2d");
+  const label = $("top-day-label"), readout = $("top-digital-readout"), btn = $("top-clock-btn");
+  const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  const GG = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+  let open = false;
+  function tick() {
+    const now = new Date(), w = canvas.width, c = w / 2, r = w * 0.42;
+    const s = now.getSeconds(), m = now.getMinutes() + s / 60, h = (now.getHours() % 12) + m / 60;
+    label.textContent = `${now.getDate()} ${MESI[now.getMonth()]} • ${GG[now.getDay()]}`;
+    if (open) readout.textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(s)}`;
+    ctx.clearRect(0, 0, w, w); ctx.lineCap = "round";
+    ctx.strokeStyle = "#0f131a"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(c, c, r, 0, Math.PI * 2); ctx.stroke();
+    const hand = (turn, len, width, color) => {
+      const a = turn * Math.PI * 2;
+      ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(c + Math.sin(a) * r * len, c - Math.cos(a) * r * len);
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    };
+    hand(h / 12, 0.52, 2.4, "#0f131a"); hand(m / 60, 0.74, 1.9, "#0f131a"); hand(s / 60, 0.82, 1.2, "#0066ff");
+    ctx.fillStyle = "#0f131a"; ctx.beginPath(); ctx.arc(c, c, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+  btn.addEventListener("click", () => {
+    open = !open;
+    btn.setAttribute("aria-expanded", String(open));
+    readout.classList.toggle("is-open", open);
+    tick();
+  });
+  tick(); setInterval(tick, 1000);
+})();
+
+/* ═════════ NAVIGAZIONE E REVEAL ═════════ */
+const zoneBtns = [...document.querySelectorAll(".solar-zone-link")];
+const flashEl = $("planet-color-flash");
+let hoveredId = null;
+function scrollToSection(id) {
+  const el = $(id);
+  if (!el) return;
+  el.classList.add("is-in");
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  zoneBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.target === id));
+}
+function flashThenScroll(id, color) {
+  flashEl.style.background = color; flashEl.classList.add("active");
+  scrollToSection(id);
+  setTimeout(() => flashEl.classList.remove("active"), 150);
+}
+$("home-scroll-fab").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+zoneBtns.forEach((b) => {
+  b.addEventListener("mouseenter", () => { hoveredId = b.dataset.target; });
+  b.addEventListener("mouseleave", () => { if (hoveredId === b.dataset.target) hoveredId = null; });
+  b.addEventListener("click", () => startZoom(b.dataset.target));
+});
+(function () {
+  const secs = [...document.querySelectorAll(".sec-reveal")];
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const vh = window.innerHeight || 800;
+    secs.forEach((sec, i) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top < vh * 0.98) sec.classList.add("is-in");
+      const off = Math.max(-1, Math.min(1, (rect.top + rect.height / 2 - vh / 2) / vh));
+      sec.style.setProperty("--parallax-y", `${(off * 14 * (i % 2 === 0 ? 1 : -0.85)).toFixed(1)}px`);
+    });
+  }
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll, { passive: true });
+  update();
+})();
+
+/* ═════════ SISTEMA SOLARE 3D (in pausa quando non è visibile) ═════════ */
+const solarCanvas = $("solar-canvas"), sCtx = solarCanvas.getContext("2d");
+const BODIES = [
+  { id: "panoramica", label: "Panoramica", orbitR: 0, speed: 0, angle: 0, yOffset: 0, radius3D: 1.48, color: "#0066ff", dark: "#002d7a", light: "#7ab2ff", isSun: true },
+  { id: "palestra", label: "Palestra", orbitR: 5.0, speed: 0.00062, angle: 0.5, yOffset: 0.35, radius3D: 0.62, color: "#ff2456", dark: "#7a0823", light: "#ff8da8", moon: { r: 1.15, speed: 0.0032, angle: 0.2, rad3D: 0.22 } },
+  { id: "piscina", label: "Piscina", orbitR: 7.1, speed: -0.00045, angle: 2.0, yOffset: -0.25, radius3D: 0.62, color: "#0099ff", dark: "#004073", light: "#80ccff" },
+  { id: "cibo", label: "Cibo", orbitR: 9.2, speed: 0.00033, angle: 3.6, yOffset: 0.45, radius3D: 0.68, color: "#ff8c00", dark: "#753d00", light: "#ffc570", ring: true },
+  { id: "lavoro", label: "Lavoro", orbitR: 11.3, speed: -0.00024, angle: 4.9, yOffset: -0.35, radius3D: 0.68, color: "#10b94b", dark: "#065220", light: "#7bf0a4" },
+  { id: "universita", label: "Università", orbitR: 13.4, speed: 0.00018, angle: 1.3, yOffset: 0.25, radius3D: 0.74, color: "#8b2cf5", dark: "#3a0b75", light: "#c996ff", moon: { r: 1.3, speed: -0.0026, angle: 1.7, rad3D: 0.24 } }
+];
+const SAT = { id: "satellite-game", label: "Satellite • Gioco", pos: { x: -8.5, y: 1.4, z: 6.2 }, vel: { x: 0.0036, y: 0.0006, z: -0.0031 }, phase: 0.4, radius3D: 0.52, color: "#8c96a6", dark: "#475569", light: "#cbd5e1" };
+const CAM0 = { pos: { x: 0, y: 9.5, z: 24 }, tgt: { x: 0, y: -2.4, z: 0 } };
+let camPos = { ...CAM0.pos }, camTgt = { ...CAM0.tgt }, zoomAnim = null;
+let cssW = 1000, cssH = 800, dpr = 1, lastTs = performance.now(), hitTargets = [];
+let isMobile = innerWidth <= 640, fontFamily = getComputedStyle(document.body).fontFamily;
+let solarVisible = true, solarRaf = 0;
+
+const sub3 = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const dot3 = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross3 = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const norm3 = (v) => { const l = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / l, y: v.y / l, z: v.z / l }; };
+const orbitScale = () => (isMobile ? 0.78 : 1);
+function bodyPos(b) {
+  if (b.isSun) return { x: 0, y: 0, z: 0 };
+  const k = orbitScale();
+  return { x: Math.cos(b.angle) * b.orbitR * k, y: b.yOffset, z: Math.sin(b.angle) * b.orbitR * k };
+}
+function stepSatellite(dt) {
+  const p = SAT.pos, v = SAT.vel;
+  SAT.phase += dt * 0.0014;
+  v.x += (Math.cos(SAT.phase * 1.13) * 1.8e-6 - p.x * 3.5e-7) * dt;
+  v.y += (Math.sin(SAT.phase * 0.79) * 7e-7 - p.y * 4.5e-7) * dt;
+  v.z += (Math.sin(SAT.phase * 0.97) * 1.8e-6 - p.z * 3.5e-7) * dt;
+  const r = Math.hypot(p.x, p.z);
+  if (r > (isMobile ? 10.5 : 14.5)) { v.x -= (p.x / r) * 4e-6 * dt; v.z -= (p.z / r) * 4e-6 * dt; }
+  const sp = Math.hypot(v.x, v.y, v.z);
+  if (sp > 1e-4) { const c = 0.0044; v.x = (v.x / sp) * c; v.y = (v.y / sp) * c * 0.25; v.z = (v.z / sp) * c; }
+  p.x += v.x * dt; p.y = Math.max(-1.6, Math.min(2.4, p.y + v.y * dt)); p.z += v.z * dt;
+}
+function drawMoon(sx, sy, r, light, color) {
+  const l = Math.hypot(light.x, light.y) || 1;
+  const g = sCtx.createRadialGradient(sx + (light.x / l) * r * 0.42, sy + (light.y / l) * r * 0.42, r * 0.08, sx, sy, r);
+  g.addColorStop(0, "#fff"); g.addColorStop(0.45, color); g.addColorStop(1, "#111622");
+  sCtx.beginPath(); sCtx.arc(sx, sy, r, 0, Math.PI * 2); sCtx.fillStyle = g; sCtx.fill();
+}
+function drawSphere(sx, sy, r, b) {
+  const halo = sCtx.createRadialGradient(sx, sy, r * 0.75, sx, sy, r * 1.42);
+  halo.addColorStop(0, b.color + "33"); halo.addColorStop(1, b.color + "00");
+  sCtx.fillStyle = halo; sCtx.beginPath(); sCtx.arc(sx, sy, r * 1.42, 0, Math.PI * 2); sCtx.fill();
+  const g = sCtx.createRadialGradient(sx - r * 0.36, sy - r * 0.36, r * 0.08, sx, sy, r * 1.05);
+  g.addColorStop(0, b.light); g.addColorStop(0.35, b.color); g.addColorStop(0.85, b.dark); g.addColorStop(1, b.dark);
+  sCtx.beginPath(); sCtx.arc(sx, sy, r, 0, Math.PI * 2); sCtx.fillStyle = g; sCtx.fill();
+}
+function startZoom(id) {
+  if (zoomAnim) return;
+  const b = BODIES.find((x) => x.id === id) || BODIES[0], p = bodyPos(b);
+  zoomAnim = { id, color: b.color, t0: performance.now(), dur: 460, fromPos: { ...camPos }, toPos: { x: p.x * 0.9, y: p.y + 1.1, z: p.z + 2.6 }, fromTgt: { ...camTgt }, toTgt: p };
+}
+function resizeSolar() {
+  isMobile = innerWidth <= 640;
+  fontFamily = getComputedStyle(document.body).fontFamily;
+  const rect = solarCanvas.parentElement.getBoundingClientRect();
+  cssW = Math.max(280, rect.width); cssH = Math.max(260, rect.height);
+  dpr = Math.min(devicePixelRatio || 1, 3);
+  solarCanvas.width = Math.round(cssW * dpr); solarCanvas.height = Math.round(cssH * dpr);
+  sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function drawSolar(now) {
+  solarRaf = 0;
+  const dt = Math.min(48, Math.max(1, now - lastTs)); lastTs = now;
+  if (zoomAnim) {
+    const z = zoomAnim, t = Math.min(1, (now - z.t0) / z.dur);
+    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    for (const k of ["x", "y", "z"]) {
+      camPos[k] = z.fromPos[k] + (z.toPos[k] - z.fromPos[k]) * e;
+      camTgt[k] = z.fromTgt[k] + (z.toTgt[k] - z.fromTgt[k]) * e;
+    }
+    if (t >= 1) { zoomAnim = null; camPos = { ...CAM0.pos }; camTgt = { ...CAM0.tgt }; flashThenScroll(z.id, z.color); }
+  }
+  sCtx.clearRect(0, 0, cssW, cssH);
+  const cx = cssW / 2, cy = cssH * 0.54, focal = Math.min(cssW, cssH) * (isMobile ? 0.86 : 0.94), k = orbitScale();
+  const fwd = norm3(sub3(camTgt, camPos));
+  let right = cross3(fwd, { x: 0, y: 1, z: 0 });
+  right = Math.hypot(right.x, right.y, right.z) < 0.001 ? { x: 1, y: 0, z: 0 } : norm3(right);
+  const up = cross3(right, fwd);
+  const project = (pt) => {
+    const rel = sub3(pt, camPos), depth = dot3(rel, fwd);
+    if (depth <= 0.15) return null;
+    const scale = focal / depth;
+    return { sx: cx + dot3(rel, right) * scale, sy: cy - dot3(rel, up) * scale, depth, scale };
+  };
+  BODIES.forEach((b) => {
+    if (b.isSun) return;
+    const active = hoveredId === b.id, r = b.orbitR * k;
+    sCtx.beginPath();
+    let on = false;
+    for (let i = 0; i <= 110; i++) {
+      const a = (i / 110) * Math.PI * 2, p = project({ x: Math.cos(a) * r, y: b.yOffset, z: Math.sin(a) * r });
+      if (!p) { on = false; continue; }
+      on ? sCtx.lineTo(p.sx, p.sy) : sCtx.moveTo(p.sx, p.sy);
+      on = true;
+    }
+    sCtx.strokeStyle = active ? b.color + "88" : "rgba(15,19,26,.13)";
+    sCtx.lineWidth = active ? 2 : 1.1; sCtx.stroke();
+  });
+  const items = [];
+  BODIES.forEach((b) => {
+    if (!b.isSun && !zoomAnim) {
+      b.angle += b.speed * dt * (hoveredId === b.id ? 0.5 : 1);
+      if (b.moon) b.moon.angle += b.moon.speed * dt;
+    }
+    const w = bodyPos(b), p = project(w);
+    if (!p) return;
+    const hov = hoveredId === b.id;
+    items.push({ body: b, sx: p.sx, sy: p.sy, depth: p.depth, r: Math.max(6, b.radius3D * (isMobile ? 1.15 : 1) * p.scale * (hov ? 1.18 : 1)), hov });
+    if (b.moon) {
+      const mw = { x: w.x + Math.cos(b.moon.angle) * b.moon.r * k, y: w.y + 0.14, z: w.z + Math.sin(b.moon.angle) * b.moon.r * k };
+      const mp = project(mw);
+      if (mp) {
+        const to = norm3(sub3(w, mw));
+        items.push({ moon: true, color: b.color, light: { x: dot3(to, right), y: -dot3(to, up) }, sx: mp.sx, sy: mp.sy, depth: mp.depth, r: Math.max(4, b.moon.rad3D * mp.scale) });
+      }
+    }
+  });
+  if (!zoomAnim) stepSatellite(dt);
+  const sp = project(SAT.pos);
+  if (sp) {
+    const hov = hoveredId === SAT.id;
+    items.push({ body: SAT, sx: sp.sx, sy: sp.sy, depth: sp.depth, r: Math.max(7, SAT.radius3D * (isMobile ? 1.2 : 1) * sp.scale * (hov ? 1.2 : 1)), hov });
+  }
+  items.sort((a, b) => b.depth - a.depth);
+  hitTargets = [];
+  items.forEach((it) => {
+    if (it.moon) return drawMoon(it.sx, it.sy, it.r, it.light, it.color);
+    const { body: b, sx, sy, r, hov } = it;
+    if (b.ring) { sCtx.beginPath(); sCtx.ellipse(sx, sy, r * 1.9, r * 0.58, -0.24, 0, Math.PI * 2); sCtx.strokeStyle = b.color + "88"; sCtx.lineWidth = 1.7; sCtx.stroke(); }
+    if (hov) { sCtx.beginPath(); sCtx.arc(sx, sy, r + 6, 0, Math.PI * 2); sCtx.strokeStyle = b.color + "77"; sCtx.lineWidth = 1.8; sCtx.stroke(); }
+    drawSphere(sx, sy, r, b);
+    sCtx.font = `700 ${b.isSun ? (isMobile ? 12 : 13.5) : (isMobile ? 11 : 12)}px ${fontFamily}`;
+    sCtx.textAlign = "center";
+    sCtx.fillStyle = hov ? b.color : "rgba(15,19,26,.9)";
+    sCtx.fillText(b.label, sx, b.isSun ? sy + r + 16 : sy - r - 8);
+    hitTargets.push({ id: b.id, x: sx, y: sy, hitR: Math.max(isMobile ? 28 : 22, r + (isMobile ? 16 : 12)), depth: it.depth });
+  });
+  if (solarVisible) solarRaf = requestAnimationFrame(drawSolar);
+}
+function hitAt(clientX, clientY) {
+  const rect = solarCanvas.getBoundingClientRect(), px = clientX - rect.left, py = clientY - rect.top;
+  const t = [...hitTargets].sort((a, b) => a.depth - b.depth).find((h) => Math.hypot(px - h.x, py - h.y) <= h.hitR);
+  return t ? t.id : null;
+}
+solarCanvas.addEventListener("pointermove", (e) => { hoveredId = hitAt(e.clientX, e.clientY); solarCanvas.style.cursor = hoveredId ? "pointer" : "default"; }, { passive: true });
+solarCanvas.addEventListener("click", (e) => { const id = hitAt(e.clientX, e.clientY); if (!id) return; id === SAT.id ? openGame() : startZoom(id); });
+addEventListener("resize", resizeSolar, { passive: true });
+resizeSolar();
+new IntersectionObserver(([entry]) => {
+  solarVisible = entry.isIntersecting;
+  document.body.classList.toggle("scrolled-past-hero", !solarVisible);
+  if (solarVisible && !solarRaf) { lastTs = performance.now(); solarRaf = requestAnimationFrame(drawSolar); }
+}, { rootMargin: "-80px 0px 0px 0px" }).observe($("solar-hero"));
+solarRaf = requestAnimationFrame(drawSolar);
+
+/* ═════════ GIOCO DEL SATELLITE ═════════ */
+const gameCanvas = $("sat-game-canvas"), gCtx = gameCanvas.getContext("2d"), backdrop = $("sat-modal-backdrop");
+const BEST_KEY = "alemau_panoramica_sat_best_v1";
+let best = parseInt(store.get(BEST_KEY, 0), 10) || 0;
+let gameActive = false, gameRaf = 0, score = 0, timeLeft = 20, acc = 0, gameLast = 0, targets = [];
+$("sat-best").textContent = best;
+function spawnTarget() {
+  targets.push({ angle: Math.random() * Math.PI * 2, radius: 16 + Math.random() * 4, speed: (0.0014 + Math.random() * 0.0012) * (Math.random() < 0.5 ? 1 : -1), dist: 36 + Math.random() * 62 });
+}
+function resetGame() {
+  score = 0; timeLeft = 20; acc = 0; targets = [];
+  $("sat-score").textContent = "0"; $("sat-time").textContent = "20s";
+  for (let i = 0; i < 4; i++) spawnTarget();
+}
+function gameMessage(lines) {
+  const w = gameCanvas.width, h = gameCanvas.height;
+  gCtx.fillStyle = "rgba(255,255,255,.88)"; gCtx.fillRect(0, 0, w, h); gCtx.textAlign = "center";
+  gCtx.fillStyle = "#0f131a"; gCtx.font = `800 16px ${fontFamily}`; gCtx.fillText(lines[0], w / 2, h / 2 - 6);
+  gCtx.fillStyle = "#555e70"; gCtx.font = `600 12px ${fontFamily}`; gCtx.fillText(lines[1], w / 2, h / 2 + 18);
+}
+function openGame() {
+  backdrop.classList.add("open");
+  if (!gameActive) { resetGame(); gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height); gameMessage(["Satellite • Bersaglio", "Premi 'Avvia partita' e colpisci i bersagli"]); }
+}
+function closeGame() { gameActive = false; cancelAnimationFrame(gameRaf); backdrop.classList.remove("open"); }
+function gameLoop(now) {
+  if (!gameActive) return;
+  const dt = Math.min(48, Math.max(1, now - gameLast)); gameLast = now; acc += dt;
+  if (acc >= 1000) {
+    acc -= 1000; timeLeft = Math.max(0, timeLeft - 1);
+    $("sat-time").textContent = `${timeLeft}s`;
+    if (timeLeft <= 0) { gameActive = false; gameMessage([`Tempo scaduto • Punti: ${score}`, "Premi 'Avvia partita' per rigiocare"]); return; }
+  }
+  const w = gameCanvas.width, h = gameCanvas.height;
+  gCtx.clearRect(0, 0, w, h);
+  gCtx.fillStyle = "#0066ff"; gCtx.beginPath(); gCtx.arc(w / 2, h / 2, 9, 0, Math.PI * 2); gCtx.fill();
+  targets.forEach((t) => {
+    t.angle += t.speed * dt;
+    t.x = w / 2 + Math.cos(t.angle) * t.dist; t.y = h / 2 + Math.sin(t.angle) * t.dist;
+    gCtx.fillStyle = "#8c96a6"; gCtx.beginPath(); gCtx.arc(t.x, t.y, t.radius, 0, Math.PI * 2); gCtx.fill();
+    gCtx.strokeStyle = "#fff"; gCtx.lineWidth = 2; gCtx.beginPath(); gCtx.arc(t.x, t.y, t.radius - 4, 0, Math.PI * 2); gCtx.stroke();
+  });
+  gameRaf = requestAnimationFrame(gameLoop);
+}
+$("sat-start-btn").addEventListener("click", () => {
+  if (gameActive) return;
+  cancelAnimationFrame(gameRaf); resetGame();
+  gameActive = true; gameLast = performance.now();
+  gameRaf = requestAnimationFrame(gameLoop);
+});
+$("sat-close-btn").addEventListener("click", closeGame);
+backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeGame(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && backdrop.classList.contains("open")) closeGame(); });
+gameCanvas.addEventListener("click", (e) => {
+  if (!gameActive) return;
+  const rect = gameCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (gameCanvas.width / (rect.width || 1));
+  const y = (e.clientY - rect.top) * (gameCanvas.height / (rect.height || 1));
+  let i = -1;
+  for (let j = targets.length - 1; j >= 0; j--) { const t = targets[j]; if (Math.hypot(x - (t.x || 0), y - (t.y || 0)) <= t.radius + 10) { i = j; break; } }
+  if (i === -1) return;
+  targets.splice(i, 1); spawnTarget();
+  score += 1; $("sat-score").textContent = score;
+  if (score > best) { best = score; store.set(BEST_KEY, best); $("sat-best").textContent = best; }
+});
+</script>
+<script>
+/* Registra il service worker (solo online su https o localhost, non da file locale) */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
 </body>
 </html>
