@@ -71,6 +71,9 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 .step-rows{list-style:none;display:flex;flex-direction:column;gap:8px}
 .step-rows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.88rem}
 .step-rows li span:last-child{font-weight:600;color:var(--muted);text-align:right}
+.lvl-pill.gym-pick{padding:2px 11px;font-size:.74rem}
+.lvl-pill.gym-pick.active{background:var(--c-palestra);border-color:var(--c-palestra);color:#fff}
+.step-rows li.grp{background:none;border:none;padding:8px 2px 0;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--topic-color)}
 .pano-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .pano-btn-group{display:inline-flex;gap:8px}
 .pano-nav-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:.78rem;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer}
@@ -176,9 +179,9 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
   </section>
 
   <section class="sec sec-reveal t-piscina" id="piscina">
-    <div class="topic-header"><div class="topic-title-wrap"><h2>Piscina</h2><span class="topic-rotator">Livello 1 leggero → Livello 5 pesante</span></div><span class="topic-dot-tag">Vasca</span></div>
+    <div class="topic-header"><div class="topic-title-wrap"><h2>Piscina</h2><span class="topic-rotator">Lunedì • Mercoledì • Venerdì</span></div><span class="topic-dot-tag">Vasca</span></div>
     <div class="apple-card">
-      <div class="card-top"><h3>Seleziona livello vasca (1 leggero → 5 pesante)</h3><span class="chip" id="pool-chip"></span></div>
+      <div class="card-top"><h3>Scegli la seduta</h3><span class="chip" id="pool-chip"></span></div>
       <div class="lvl-row" id="pool-levels"></div>
       <div id="pool-output" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
@@ -227,44 +230,91 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 
 /* ═════════ DATI: qui aggiorni turni, piani e orari ═════════ */
 /* Le date sono AAAA-MM-GG: giorno e nome del giorno si ricavano da qui. */
-const G = (iso, lavoro, piscina, palestra, uni) => ({ iso, lavoro, piscina, palestra, uni });
+const G = (iso, lavoro, piscina, uni) => ({ iso, lavoro, piscina, uni });
 const GIORNI = [
-  G("2026-12-01", "Da definire", "1h livello base", "Spinta & Spalle", "14:30–16:30 Brand/Retail • 16:30–18:30 Risorse Umane"),
-  G("2026-12-02", "Da definire", "1h sciolto", "Gambe", "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane"),
-  G("2026-12-03", "Gestione giornata", "1h livello 1–2", "Schiena & Tirate", "08:00–10:00 Management delle Risorse Umane (Aula 1 + Teams)"),
-  G("2026-12-04", "17:00 – 21:00", "1h mattina (opzione)", "Spinta & Spalle", "Studio autonomo"),
-  G("2026-12-05", "10:00 – 14:00", "1h pomeriggio", "Gambe", "Ripasso / organizzazione"),
-  G("2026-12-06", "17:00 – 21:00", "1h mattina", "Schiena & Tirate", "Pianificazione"),
-  G("2026-12-07", "17:00 – 21:00", "1h mattina", "Spinta & Spalle", "10:00 Retail • 14:30 Brand / Tributario"),
-  G("2026-12-08", "10:00 – 14:00", "1h pomeriggio", "Gambe", "14:30 Brand/Retail • 16:30 Risorse Umane"),
-  G("2026-12-09", "10:00 – 14:00", "1h pomeriggio", "Schiena & Tirate", "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane"),
-  G("2026-12-10", "Libero", "1h ritmo medio", "Spinta & Spalle", "08:00–10:00 Management delle Risorse Umane"),
-  G("2026-12-11", "Libero", "1h ritmo medio", "Gambe", "Studio / esercitazioni"),
-  G("2026-12-12", "17:00 – 21:00", "1h mattina", "Schiena & Tirate", "Ripasso"),
-  G("2026-12-13", "11:30 – 15:30", "1h sera / recupero", "Mobilità / addominali", "Pianificazione")
+  G("2026-12-14", "17:00 – 21:00", "Forza e potenza (~2.400 m)", "10:00 Retail • 14:30 Brand / Tributario"),
+  G("2026-12-15", "Libero", "Riposo", "14:30 Brand/Retail • 16:30 Risorse Umane"),
+  G("2026-12-16", "10:00 – 14:00", "Resistenza aerobica (~2.700 m)", "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane"),
+  G("2026-12-17", "Libero", "Riposo", "08:00–10:00 Management delle Risorse Umane"),
+  G("2026-12-18", "10:00 – 14:00", "Velocità e reattività (~2.100 m)", "Studio / esercitazioni"),
+  G("2026-12-19", "14:00 – 19:00", "Riposo", "Ripasso"),
+  G("2026-12-20", "11:30 – 15:30", "Riposo", "Pianificazione")
 ];
 const PALESTRA = [
-  { titolo: "1. Schiena & Tirate", chip: "Dorso • Fine: Addominali", righe: [
-    ["Bastone spalle + rotazioni scapolari", "Riscaldamento 6'"], ["Lat machine / pull down presa neutra", "3–4 × 10–12 • Rip. 75\""],
-    ["Upper back / row controllato", "3 × 10–12 • Rip. 75\""], ["Trazioni supine o assistite (no strappi)", "2–3 × 6–8 • Rip. 90\""],
-    ["Addominali (crunch / plank controllato)", "Sempre alla fine • 3 serie"] ] },
-  { titolo: "2. Spinta & Spalle Protette", chip: "Petto/Spalle • Fine: Addominali", righe: [
-    ["Bastone spalle + extrarotazioni leggere", "Riscaldamento 6'"], ["Chest press macchina (gomiti ~45°, zero dolore)", "3 × 10–12 • Rip. 75\""],
-    ["Pulley / rematore basso per bilanciare", "3 × 12 • Rip. 75\""], ["Bicipiti + tricipiti ai cavi (carico leggero)", "2–3 × 12 • Rip. 60\""],
-    ["Addominali (sollevamenti gambe / crunch)", "Sempre alla fine • 3 serie"] ] },
-  { titolo: "3. Gambe", chip: "Gambe • Fine: Addominali", righe: [
-    ["Cyclette 5' + mobilità anca e caviglie", "Riscaldamento 8'"], ["Leg press controllata (senza rimbalzo)", "3 × 10–12 • Rip. 90\""],
-    ["Leg curl seduto o sdraiato", "3 × 12 • Rip. 75\""], ["Leg extension (carico leggero/moderato)", "2–3 × 12–15 • Rip. 60\""],
-    ["Addominali (plank / ab wheel o crunch)", "Sempre alla fine • 3 serie"] ] }
+  { titolo: "Scheda A", chip: "Petto • Bicipiti • Addome", righe: [
+    ["Riscaldamento con bastone + serie a carico basso sul primo esercizio", "3 × 10"],
+    ["Petto"],
+    ["Panca piana", "5 × 4 • Rec. 90\""],
+    ["Chest press", "3 × 8, isometria 2\" in contrazione • Rec. 60\""],
+    ["Spinte panca a 30° + croci", "3 × 5+10 • Rec. 60\""],
+    ["Piegamenti sulle braccia", "2 × cedimento • Rec. 60\""],
+    ["Bicipiti"],
+    ["Arm curl", "4 × 4 • Rec. 80\""],
+    ["Martello con manubri", "3 × 10, isometria 2\" in contrazione • Rec. 60\""],
+    ["Curl ai cavi alti", "3 × cedimento"],
+    ["Addome: plank 60\" + crunch completi 20", "Tutto × 5"] ] },
+  { titolo: "Scheda B", chip: "Spalle • Gambe • Addome", righe: [
+    ["Riscaldamento con bastone + serie a carico basso sul primo esercizio", "3 × 10"],
+    ["Spalle"],
+    ["Shoulder press", "5 × 4 • Rec. 90\""],
+    ["Lento avanti", "3 × 8, isometria 2\" in contrazione • Rec. 60\""],
+    ["Military press + alzate frontali", "3 × 5+10 • Rec. 60\""],
+    ["Alzate laterali", "2 × cedimento • Rec. 60\""],
+    ["Gambe"],
+    ["Leg press", "5 × 4 • Rec. 90\""],
+    ["Squat", "3 × 8, isometria 2\" in contrazione • Rec. 60\""],
+    ["Affondi sul posto + leg curl", "3 × 5+10 • Rec. 60\""],
+    ["Leg extension", "2 × cedimento • Rec. 60\""],
+    ["Addome: barchetta 30\" + chiusura a portafoglio 20", "Tutto × 4"] ] },
+  { titolo: "Scheda C", chip: "Dorsali • Tricipiti • Addome", righe: [
+    ["Riscaldamento con bastone + serie a carico basso sul primo esercizio", "3 × 10"],
+    ["Dorsali"],
+    ["Row", "5 × 4 • Rec. 90\""],
+    ["Lat machine presa neutra", "3 × 8, isometria 2\" in contrazione • Rec. 60\""],
+    ["Trazioni presa prona + lat supina", "3 × 5+10 • Rec. 60\""],
+    ["Trazioni ai cavi TRX", "2 × cedimento • Rec. 60\""],
+    ["Tricipiti"],
+    ["Floor press", "4 × 4 • Rec. 80\""],
+    ["Dip", "3 × 10, isometria 2\" in contrazione • Rec. 60\""],
+    ["Push down", "3 × cedimento • Rec. 60\""],
+    ["Addome: plank side flex 15 + laterali con manubrio 20 + ginocchio al petto 10", "Tutto × 4"] ] }
 ];
-/* Piscina: scald = pausa riscaldamento, sl/slRip = vasche e riposo stile libero, dr/drRip = vasche e pausa dorso/rana */
-const LIVELLI_PISCINA = {
-  1: { tag: "Leggero",       scald: "40–45\"", sl: "2–3", slRip: "1'",      dr: "6–7", drRip: "45\"" },
-  2: { tag: "Leggero-Medio", scald: "35–40\"", sl: "3",   slRip: "55\"",    dr: "7",   drRip: "40\"" },
-  3: { tag: "Intermedio",    scald: "30–35\"", sl: "3–4", slRip: "50\"",    dr: "7–8", drRip: "35\"" },
-  4: { tag: "Medio-Pesante", scald: "25\"",    sl: "4",   slRip: "45\"",    dr: "8",   drRip: "30–35\"" },
-  5: { tag: "Più Pesante",   scald: "20\"",    sl: "4–5", slRip: "40–45\"", dr: "9",   drRip: "30\"" }
-};
+/* Piscina: tre sedute fisse. wd = giorno della settimana (1 lunedì, 3 mercoledì, 5 venerdì). */
+const PISCINA = [
+  { wd: 1, giorno: "Lunedì", titolo: "Forza e potenza acquatica", volume: 2400, blocchi: [
+    { nome: "Riscaldamento", m: 200, righe: ["200 m a piacere"] },
+    { nome: "Attivazione", m: 300, righe: ["6 × 50 m stile-dorso"] },
+    { nome: "Lavoro centrale forza", m: 1600, righe: [
+      "6 × 100 m stile con palette e pull buoy • riposo 15\"",
+      "200 m sciolto (100 m dorso / 100 m rana)",
+      "8 × 50 m gambe con pinnette e tavoletta • riposo 20\" • alterna 1 forte / 1 piano",
+      "4 × 100 m stile con pinnette" ] },
+    { nome: "Defaticamento", m: 300, righe: ["300 m a scelta (dorso doppio e stile sciolto)"] } ] },
+  { wd: 3, giorno: "Mercoledì", titolo: "Resistenza aerobica (B1/B2)", volume: 2700, blocchi: [
+    { nome: "Riscaldamento", m: 200, righe: ["200 m stile libero, respirazione ogni 3/5 bracciate"] },
+    { nome: "Attivazione misti", m: 200, righe: ["4 × 50 m (25 m dorso + 25 m stile libero) • riposo 15\""] },
+    { nome: "Lavoro centrale aerobico", m: 2100, righe: [
+      "1 × 400 m stile libero • passo A2 (regolare, sciolto, conteggio bracciate)",
+      "30\" di riposo",
+      "3 × 200 m stile libero • passo B1 (ritmo sostenuto ma costante) • riposo 20\"",
+      "30\" di riposo",
+      "5 × 100 m misti (delfino/dorso/rana/stile) • passo B2 (soglia aerobica) • riposo 20\"",
+      "30\" di riposo",
+      "6 × 100 m stile libero con pull buoy • passo B1 fisso • riposo 15\"" ] },
+    { nome: "Defaticamento", m: 200, righe: ["200 m dorso e rana molto sciolti"] } ] },
+  { wd: 5, giorno: "Venerdì", titolo: "Velocità e reattività", volume: 2100,
+    obiettivo: "Sistemi anaerobici, frequenza di bracciata elevata, accelerazioni e partenze veloci. Volume inferiore, intensità elevata.", blocchi: [
+    { nome: "Riscaldamento", m: 300, righe: ["200 m stile libero + 100 m dorso"] },
+    { nome: "Attivazione e reattività", m: 200, righe: ["4 × 50 m: 15 m sprint / 35 m piano • riposo 20\""] },
+    { nome: "Lavoro centrale velocità", m: 1300, righe: [
+      "8 × 50 m stile libero (variazioni di ritmo) • riposo 25\"–30\" (il riposo ampio serve a mantenere l'alta velocità)",
+      "Pari (2-4-6-8): 25 m MAX + 25 m piano • Dispari (1-3-5-7): 25 m piano + 25 m MAX",
+      "100 m sciolto (recupero completo)",
+      "12 × 25 m sprint (stile, misti o dorso): 1 alla massima / 1 sciolto • riposo 30\" tra le ripetute",
+      "100 m sciolto (recupero)",
+      "4 × 100 m stile libero: primi 75 m a B1, ultimi 25 m in progressione massimale • riposo 25\"" ] },
+    { nome: "Defaticamento", m: 300, righe: ["300 m sciolto, allungando bene i muscoli affaticati"] } ] }
+];
 const UNI_ORARI = {
   "Lunedì": ["10:00–12:00: Retail Management", "14:30–16:30: Brand Management / Diritto Tributario"],
   "Martedì": ["14:30–16:30: Brand Management / Retail Management", "16:30–18:30: Management delle Risorse Umane"],
@@ -383,6 +433,24 @@ function createCarousel({ stage, prev, next, count, start, cardClass, render, on
 (function () {
   const hint = $("pano-hint"), rotator = $("panoramica-rotator");
   const row = (l, v) => `<div><b style="color:var(--ink)">${l}:</b> ${v}</div>`;
+  /* Palestra: scegli tu la scheda ogni giorno (A/B/C), la scelta resta salvata sul dispositivo */
+  const GYM_KEY = "alemau_panoramica_gym_v1";
+  const SCHEDE = PALESTRA.map((x) => ({ k: x.titolo.slice(-1), nome: x.chip.replace(" • Addome", "") }));
+  const readGym = () => { const v = store.get(GYM_KEY, {}); return v && typeof v === "object" ? v : {}; };
+  const gymHtml = (iso) => {
+    const sel = readGym()[iso];
+    const picked = SCHEDE.find((x) => x.k === sel);
+    return SCHEDE.map((x) => `<button type="button" class="lvl-pill gym-pick${x.k === sel ? " active" : ""}" data-iso="${iso}" data-k="${x.k}" title="Scheda ${x.k}: ${x.nome}">${x.k}</button>`).join(" ")
+      + (picked ? ` <span style="font-size:.78rem">${picked.nome}</span>` : "");
+  };
+  $("panoramica-track").addEventListener("click", (e) => {
+    const b = e.target.closest(".gym-pick");
+    if (!b) return;
+    const all = readGym(), iso = b.dataset.iso;
+    if (all[iso] === b.dataset.k) delete all[iso]; else all[iso] = b.dataset.k;
+    store.set(GYM_KEY, all);
+    b.parentElement.innerHTML = gymHtml(iso);
+  });
   createCarousel({
     stage: $("panoramica-track"), prev: $("pano-prev"), next: $("pano-next"), count: GIORNI.length, start: todayIndex(),
     cardClass: "pano-card", glow: "rgba(0,102,255,.12)",
@@ -390,7 +458,7 @@ function createCarousel({ stage, prev, next, count, start, cardClass, render, on
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)">
         <strong class="pano-card-title">${dayLabel(g.iso)}</strong>
         <span style="font-family:var(--font-mono);font-size:.76rem;color:var(--muted);font-weight:700">${weekday(g.iso)}</span></div>
-      <div class="pano-card-body">${row("Lavoro", g.lavoro)}${row("Piscina", g.piscina)}${row("Palestra", g.palestra)}${row("Università", g.uni)}</div>`; },
+      <div class="pano-card-body">${row("Lavoro", g.lavoro)}${row("Piscina", g.piscina)}<div><b style="color:var(--ink)">Palestra:</b> <span>${gymHtml(g.iso)}</span></div>${row("Università", g.uni)}</div>`; },
     onActive: (i) => { const g = GIORNI[i]; hint.textContent = `${dayLabel(g.iso)} (${weekday(g.iso)})`; rotator.textContent = `${dayLabel(g.iso)} // ${weekday(g.iso)}`; }
   });
 })();
@@ -434,30 +502,31 @@ function createCarousel({ stage, prev, next, count, start, cardClass, render, on
 (function () {
   $("palestra-grid").innerHTML = PALESTRA.map((s) => `
     <div class="apple-card"><div class="card-top"><h3>${s.titolo}</h3><span class="chip">${s.chip}</span></div>
-    <ul class="step-rows">${s.righe.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul></div>`).join("");
+    <ul class="step-rows">${s.righe.map(([a, b]) => b === undefined ? `<li class="grp">${a}</li>` : `<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul></div>`).join("");
   let i = 0; const rot = $("palestra-rotator");
   const rotText = () => `${PALESTRA[i].titolo} // Fine: Addominali`;
   rot.textContent = rotText();
   setInterval(() => { i = (i + 1) % PALESTRA.length; rot.textContent = rotText(); }, 2800);
 
   const levels = $("pool-levels");
-  levels.innerHTML = Object.keys(LIVELLI_PISCINA).map((n) => `<button class="lvl-pill${n === "1" ? " active" : ""}" data-lvl="${n}">Livello ${n}</button>`).join("");
-  function renderPiscina(n) {
-    const p = LIVELLI_PISCINA[n];
-    $("pool-chip").textContent = `Livello ${n} / 5 • ${p.tag}`;
+  levels.innerHTML = PISCINA.map((p, i) => `<button class="lvl-pill" data-i="${i}">${p.giorno}</button>`).join("");
+  function renderPiscina(i) {
+    const p = PISCINA[i];
+    levels.querySelectorAll(".lvl-pill").forEach((b, j) => b.classList.toggle("active", j === i));
+    $("pool-chip").textContent = `${p.giorno} • ~${p.volume.toLocaleString("it-IT")} m`;
     $("pool-output").innerHTML = `
-      <strong style="font-size:.98rem">Livello ${n} (~60 min) — ${p.tag}</strong>
-      <div class="pool-box"><b>Riscaldamento:</b> 10 min: mobilità spalle + 4 vasche progressive (stile libero e dorso/rana), con ${p.scald} di pausa ogni 2 vasche.</div>
-      <div class="pool-box"><b>Vasche e riposi:</b> 2 giri di: ${p.sl} vasche stile libero (${p.slRip} di riposo tra i tratti) + ${p.dr} vasche tra dorso e rana (pausa di ${p.drRip} ogni 2 vasche) + 1'30" di recupero tra i giri.</div>
-      <div class="pool-box"><b>Defaticamento:</b> 6–8 min: 2 vasche lente a dorso o rana + stretching leggero di spalle e schiena.</div>`;
+      <strong style="font-size:.98rem">${p.titolo}</strong>
+      ${p.obiettivo ? `<div class="pool-box"><b>Obiettivo:</b> ${p.obiettivo}</div>` : ""}
+      ${p.blocchi.map((b) => `<div class="pool-box"><b>${b.nome} (${b.m.toLocaleString("it-IT")} m):</b><br>${b.righe.join("<br>")}</div>`).join("")}`;
   }
   levels.addEventListener("click", (e) => {
     const btn = e.target.closest(".lvl-pill");
-    if (!btn) return;
-    levels.querySelectorAll(".lvl-pill").forEach((b) => b.classList.toggle("active", b === btn));
-    renderPiscina(btn.dataset.lvl);
+    if (btn) renderPiscina(+btn.dataset.i);
   });
-  renderPiscina("1");
+  /* all'apertura mostra la seduta di oggi o la prossima */
+  const oggi = new Date().getDay();
+  const prossima = PISCINA.findIndex((p) => p.wd >= oggi);
+  renderPiscina(prossima === -1 ? 0 : prossima);
 
   $("uni-grid").innerHTML = Object.entries(UNI_ORARI).map(([g, lez]) =>
     `<div class="uni-box"><h3>${g}</h3>${lez.map((l) => `<div class="uni-lesson-line">${l}</div>`).join("")}</div>`).join("");
