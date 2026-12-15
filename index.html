@@ -71,6 +71,9 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 .step-rows{list-style:none;display:flex;flex-direction:column;gap:8px}
 .step-rows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.88rem}
 .step-rows li span:last-child{font-weight:600;color:var(--muted);text-align:right}
+#palestra-grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab;padding-bottom:4px}
+#palestra-grid::-webkit-scrollbar{display:none}
+#palestra-grid>.apple-card{flex:0 0 min(430px,86%);scroll-snap-align:center}
 .lvl-pill.gym-pick{padding:2px 11px;font-size:.74rem}
 .lvl-pill.gym-pick.active{background:var(--c-palestra);border-color:var(--c-palestra);color:#fff}
 .step-rows li.grp{background:none;border:none;padding:8px 2px 0;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--topic-color)}
@@ -169,7 +172,7 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 <main class="page">
   <section class="sec sec-reveal t-home" id="panoramica">
     <div class="topic-header"><div class="topic-title-wrap"><h1>Panoramica</h1><span class="topic-rotator" id="panoramica-rotator">Vista giornaliera</span></div><span class="topic-dot-tag">Agenda</span></div>
-    <div class="pano-controls"><div class="pano-btn-group"><button type="button" class="pano-nav-btn" id="pano-prev">← Giorno precedente</button><button type="button" class="pano-nav-btn" id="pano-next">Giorno successivo →</button></div><span class="pano-hint" id="pano-hint">Trascina o tocca i lati</span></div>
+    <div class="pano-controls"><span class="pano-hint" id="pano-hint">Trascina o tocca i lati</span></div>
     <div class="pano-stage" id="panoramica-track"></div>
   </section>
 
@@ -189,13 +192,13 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 
   <section class="sec sec-reveal t-cibo" id="cibo">
     <div class="topic-header"><div class="topic-title-wrap"><h2>Cibo</h2><span class="topic-rotator" id="cibo-rotator">Giorno per giorno</span></div><span class="topic-dot-tag">Alimentazione</span></div>
-    <div class="pano-controls"><div class="pano-btn-group"><button type="button" class="pano-nav-btn" id="cibo-prev">← Giorno precedente</button><button type="button" class="pano-nav-btn" id="cibo-next">Giorno successivo →</button></div><span class="pano-hint" id="cibo-hint"></span></div>
+    <div class="pano-controls"><span class="pano-hint" id="cibo-hint"></span></div>
     <div class="cibo-stage" id="cibo-track"></div>
   </section>
 
   <section class="sec sec-reveal t-lavoro" id="lavoro">
     <div class="topic-header"><div class="topic-title-wrap"><h2>Lavoro</h2><span class="topic-rotator" id="lavoro-rotator">Turni &amp; date</span></div><span class="topic-dot-tag">Turni</span></div>
-    <div class="pano-controls"><div class="pano-btn-group"><button type="button" class="pano-nav-btn" id="lavoro-prev">← Giorno precedente</button><button type="button" class="pano-nav-btn" id="lavoro-next">Giorno successivo →</button></div><span class="pano-hint" id="lavoro-hint">Giorno al centro</span></div>
+    <div class="pano-controls"><span class="pano-hint" id="lavoro-hint">Giorno al centro</span></div>
     <div class="lavoro-stage" id="lavoro-track"></div>
   </section>
 
@@ -366,10 +369,11 @@ function todayIndex() {
 }
 
 /* ═════════ CAROSELLO GENERICO (il ciclo gira solo mentre qualcosa si muove) ═════════ */
-function createCarousel({ stage, prev, next, count, start, cardClass, render, onActive,
+function createCarousel({ stage, count, start, cardClass, render, onActive,
   sideRatio = 0.34, sideMax = 280, scaleStep = 0.24, minScale = 0.68, fade = 0.46, minOpacity = 0.24, blur = 1.15, glow }) {
   stage.innerHTML = Array.from({ length: count }, (_, i) => `<article class="${cardClass}" data-i="${i}">${render(i)}</article>`).join("");
   const cards = [...stage.children];
+  stage.tabIndex = 0;
   let pos = start, target = start, drag = null, moved = false, lastActive = -1, raf = 0;
 
   function layout() {
@@ -395,29 +399,48 @@ function createCarousel({ stage, prev, next, count, start, cardClass, render, on
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
-  prev.addEventListener("click", () => { target = Math.round(target) - 1; kick(); });
-  next.addEventListener("click", () => { target = Math.round(target) + 1; kick(); });
   stage.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button")) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    drag = { x: e.clientX, pos }; moved = false;
+    drag = { x: e.clientX, pos, lastT: performance.now(), v: 0 }; moved = false;
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (Math.abs(dx) > 5) moved = true;
+    const t = performance.now(), before = pos;
     pos = drag.pos - dx / Math.min(250, (stage.clientWidth || 900) * 0.28);
+    if (t > drag.lastT) drag.v = 0.7 * ((pos - before) / (t - drag.lastT)) + 0.3 * drag.v;
+    drag.lastT = t;
     target = pos; kick();
   });
   const endDrag = (e) => {
     if (!drag) return;
+    const v = drag.v, fresh = performance.now() - drag.lastT < 90;
     drag = null;
     if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-    target = Math.round(pos); kick();
+    /* inerzia: uno scatto veloce supera più giorni */
+    target = Math.round(pos + (moved && fresh ? Math.max(-3, Math.min(3, v * 220)) : 0)); kick();
   };
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
+
+  /* trackpad e rotella orizzontale */
+  let wheelT = 0;
+  stage.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || drag) return;
+    e.preventDefault();
+    pos += e.deltaX / 260; target = pos; kick();
+    clearTimeout(wheelT);
+    wheelT = setTimeout(() => { target = Math.round(pos); kick(); }, 120);
+  }, { passive: false });
+  /* frecce da tastiera */
+  stage.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    target = Math.round(target) + (e.key === "ArrowRight" ? 1 : -1); kick();
+  });
   stage.addEventListener("click", (e) => {
     const card = e.target.closest("[data-i]");
     if (!card || moved || e.target.closest("button")) return;
@@ -452,7 +475,7 @@ function createCarousel({ stage, prev, next, count, start, cardClass, render, on
     b.parentElement.innerHTML = gymHtml(iso);
   });
   createCarousel({
-    stage: $("panoramica-track"), prev: $("pano-prev"), next: $("pano-next"), count: GIORNI.length, start: todayIndex(),
+    stage: $("panoramica-track"), count: GIORNI.length, start: todayIndex(),
     cardClass: "pano-card", glow: "rgba(0,102,255,.12)",
     render: (i) => { const g = GIORNI[i]; return `
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)">
@@ -466,7 +489,7 @@ function createCarousel({ stage, prev, next, count, start, cardClass, render, on
 (function () {
   const hint = $("lavoro-hint"), rotator = $("lavoro-rotator");
   createCarousel({
-    stage: $("lavoro-track"), prev: $("lavoro-prev"), next: $("lavoro-next"), count: GIORNI.length, start: todayIndex(),
+    stage: $("lavoro-track"), count: GIORNI.length, start: todayIndex(),
     cardClass: "lavoro-card", glow: "rgba(16,185,75,.14)", sideMax: 265, scaleStep: 0.18, minScale: 0.76, fade: 0.16, minOpacity: 0.72, blur: 0,
     render: (i) => { const g = GIORNI[i]; return `
       <div style="font-size:.76rem;font-weight:700;color:var(--muted)">${dayLabel(g.iso)} • ${weekday(g.iso)}</div>
@@ -485,7 +508,7 @@ function createCarousel({ stage, prev, next, count, start, cardClass, render, on
       <div class="cibo-meal-row"><b>Pranzo:</b> ${d.pranzo[v % d.pranzo.length]}</div>
       <div class="cibo-meal-row"><b>Cena:</b> ${d.cena[v % d.cena.length]}</div></div>`; };
   const { cards } = createCarousel({
-    stage: $("cibo-track"), prev: $("cibo-prev"), next: $("cibo-next"), count: PIANO_CIBO.length, start: (new Date().getDay() + 6) % 7,
+    stage: $("cibo-track"), count: PIANO_CIBO.length, start: (new Date().getDay() + 6) % 7,
     cardClass: "cibo-card", glow: "rgba(255,140,0,.14)", render: inner,
     onActive: (i) => { rotator.textContent = PIANO_CIBO[i].giorno; hint.textContent = `${PIANO_CIBO[i].giorno} • 60 kg • 170 cm`; }
   });
@@ -503,6 +526,17 @@ function createCarousel({ stage, prev, next, count, start, cardClass, render, on
   $("palestra-grid").innerHTML = PALESTRA.map((s) => `
     <div class="apple-card"><div class="card-top"><h3>${s.titolo}</h3><span class="chip">${s.chip}</span></div>
     <ul class="step-rows">${s.righe.map(([a, b]) => b === undefined ? `<li class="grp">${a}</li>` : `<li><span>${a}</span><span>${b}</span></li>`).join("")}</ul></div>`).join("");
+  /* trascinamento col mouse (col dito scorre da solo) */
+  const pg = $("palestra-grid");
+  let pd = null;
+  pg.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button === 0) pd = { x: e.clientX, left: pg.scrollLeft }; });
+  addEventListener("pointermove", (e) => {
+    if (!pd) return;
+    pg.style.scrollSnapType = "none"; pg.style.userSelect = "none";
+    pg.scrollLeft = pd.left - (e.clientX - pd.x);
+  });
+  addEventListener("pointerup", () => { if (!pd) return; pd = null; pg.style.scrollSnapType = ""; pg.style.userSelect = ""; });
+
   let i = 0; const rot = $("palestra-rotator");
   const rotText = () => `${PALESTRA[i].titolo} // Fine: Addominali`;
   rot.textContent = rotText();
