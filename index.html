@@ -127,6 +127,22 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 .t-cibo{--topic-color:var(--c-cibo);--topic-soft:var(--c-cibo-soft)}
 .t-lavoro{--topic-color:var(--c-lavoro);--topic-soft:var(--c-lavoro-soft)}
 .t-uni{--topic-color:var(--c-uni);--topic-soft:var(--c-uni-soft)}
+[hidden]{display:none!important}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.folder-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.8rem;font-weight:600;line-height:1.25;text-align:center;cursor:pointer}
+.folder-btn svg{width:38px;height:31px;color:var(--c-uni)}
+.folder-btn.active{border-color:var(--c-uni);background:var(--c-uni-soft)}
+.folder-badge{position:absolute;top:6px;right:8px;font-family:var(--font-mono);font-size:.68rem;font-weight:800;color:var(--c-uni)}
+.folder-panel{display:flex;flex-direction:column;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.upload-zone{display:block;border:2px dashed var(--line-strong);border-radius:14px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:.84rem}
+.upload-zone b{color:var(--ink);font-size:.95rem}
+.upload-zone.drag{border-color:var(--c-uni);background:var(--c-uni-soft)}
+.file-list{display:flex;flex-direction:column;gap:8px}
+.file-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.file-name{font-size:.86rem;font-weight:600;overflow-wrap:anywhere}
+.file-meta{font-family:var(--font-mono);font-size:.7rem;color:var(--muted)}
+.file-actions{display:flex;gap:6px;flex-shrink:0}
+.file-actions button{border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font-size:.74rem;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer}
 @media(max-width:640px){
 .solar-zones-top{max-width:calc(100vw - 88px);gap:8px;padding:5px 10px}.solar-zone-link{font-size:.68rem}
 .solar-hero{min-height:82dvh;padding:44px 2px 10px}.solar-canvas-wrap{height:76dvh}
@@ -220,6 +236,11 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
         <div class="uni-progress-track" role="progressbar" aria-valuemin="0" id="uni-goal-track"><div class="uni-progress-fill" id="uni-goal-fill"></div></div>
         <div class="uni-progress-footer"><span id="uni-goal-text"></span><div class="uni-step-btns"><button type="button" id="uni-goal-dec" title="Rimuovi 1">−</button><button type="button" id="uni-goal-inc" title="Aggiungi 1">+</button></div></div>
       </div>
+    </div>
+    <div class="apple-card" id="folders-card">
+      <div class="card-top"><h3>Cartelle materie</h3><span class="chip" id="folders-chip"></span></div>
+      <div class="folder-grid" id="folder-grid"></div>
+      <div class="folder-panel" id="folder-panel" hidden></div>
     </div>
     <div class="notes-dock">
       <form class="notes-bar" id="notes-form"><input id="notes-input" type="text" placeholder="Scrivi qui..." required /><button type="submit">Salva</button></form>
@@ -325,6 +346,15 @@ const UNI_ORARI = {
   "Giovedì": ["08:00–10:00: Management delle Risorse Umane"]
 };
 const UNI_TOTALE_ESAMI = 23;
+/* Cartelle materie: [id stabile, nome mostrato]. L'id non si cambia (lega i file alla cartella), il nome sì. */
+const MATERIE = [
+  ["statistica", "Statistica"], ["brand", "Brand management"], ["abilita-info", "Abilità informatiche"],
+  ["retail", "Retail management"], ["mru", "MRU"], ["egif", "EGIF"],
+  ["economia-lavoro", "Economia del lavoro"], ["economia-aziendale", "Economia aziendale"], ["contabilita", "Contabilità e bilancio"],
+  ["marketing", "Marketing"], ["istituzioni", "Istituzioni di economia"], ["matematica-generale", "Matematica generale"],
+  ["matematica-finanziaria", "Matematica finanziaria"], ["diritto-tributario", "Diritto tributario"], ["diritto-privato", "Diritto privato"],
+  ["diritto-commerciale", "Diritto commerciale"], ["scienze-finanze", "Scienze delle finanze"]
+];
 /* Piano cibo: parte da lunedì. 3 varianti di pranzo e cena per giorno (il pulsante ↻ le cambia). */
 const PIANO_CIBO = [
   { giorno: "Lunedì",
@@ -601,6 +631,110 @@ function createCarousel({ stage, count, start, cardClass, render, onActive,
   input.addEventListener("focus", () => document.body.classList.add("notes-typing"));
   input.addEventListener("blur", () => document.body.classList.remove("notes-typing"));
   renderNotes();
+})();
+
+/* ═════════ CARTELLE MATERIE (file salvati sul dispositivo con IndexedDB) ═════════ */
+(function () {
+  const grid = $("folder-grid"), panel = $("folder-panel"), chip = $("folders-chip");
+  if (!("indexedDB" in window)) { grid.innerHTML = '<div class="pool-box">Questo browser non supporta il salvataggio dei file.</div>'; return; }
+
+  const DB_NAME = "alemau_panoramica_files", STORE = "files";
+  let dbp = null;
+  const openDb = () => dbp || (dbp = new Promise((resolve, reject) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE, { keyPath: "id", autoIncrement: true }).createIndex("folder", "folder");
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  }));
+  const run = async (mode, fn) => {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const t = db.transaction(STORE, mode), req = fn(t.objectStore(STORE));
+      t.oncomplete = () => resolve(req ? req.result : undefined);
+      t.onerror = t.onabort = () => reject(t.error);
+    });
+  };
+  const only = (id) => IDBKeyRange.only(id);
+  const count = (id) => run("readonly", (st) => st.index("folder").count(only(id)));
+  const list = (id) => run("readonly", (st) => st.index("folder").getAll(only(id)));
+  const add = (id, files) => run("readwrite", (st) => { files.forEach((f) => st.add({ folder: id, name: f.name, size: f.size, type: f.type, added: Date.now(), blob: f })); });
+  const remove = (id) => run("readwrite", (st) => st.delete(id));
+  const get = (id) => run("readonly", (st) => st.get(id));
+
+  const FOLDER_SVG = '<svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M1 3a2 2 0 0 1 2-2h5.2c.5 0 1 .2 1.4.6L11 3h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z"/></svg>';
+  const fmtSize = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} KB` : `${(b / 1048576).toFixed(1)} MB`);
+  let current = null, counts = {};
+
+  function renderGrid() {
+    grid.innerHTML = MATERIE.map(([id, nome]) =>
+      `<button type="button" class="folder-btn${id === current ? " active" : ""}" data-folder="${id}">${FOLDER_SVG}<span>${esc(nome)}</span>${counts[id] ? `<span class="folder-badge">${counts[id]}</span>` : ""}</button>`).join("");
+  }
+  async function refreshCounts() {
+    try {
+      const vals = await Promise.all(MATERIE.map(([id]) => count(id)));
+      counts = {}; MATERIE.forEach(([id], i) => { counts[id] = vals[i]; });
+    } catch { counts = {}; }
+    chip.textContent = `${Object.values(counts).reduce((a, b) => a + b, 0)} file`;
+    renderGrid();
+  }
+  async function renderPanel(msg) {
+    if (!current) { panel.hidden = true; return; }
+    const nome = MATERIE.find(([id]) => id === current)[1];
+    let files = [];
+    try { files = (await list(current)).sort((a, b) => b.added - a.added); } catch { msg = "Non riesco a leggere i file salvati."; }
+    panel.hidden = false;
+    panel.innerHTML = `
+      <div class="card-top"><h3>${esc(nome)}</h3><button type="button" class="sat-btn-ghost" data-act="close">Chiudi</button></div>
+      <label class="upload-zone"><input type="file" multiple style="display:none" /><b>Carica file</b><br>Tocca qui o trascina i file (PDF, immagini, documenti)</label>
+      ${msg ? `<div class="pool-box">${esc(msg)}</div>` : ""}
+      <div class="file-list">${files.length ? files.map((f) => `
+        <div class="file-row">
+          <div><div class="file-name">${esc(f.name)}</div><div class="file-meta">${fmtSize(f.size)} • ${new Date(f.added).toLocaleDateString("it-IT")}</div></div>
+          <div class="file-actions"><button type="button" data-act="open" data-id="${f.id}">Apri</button><button type="button" data-act="dl" data-id="${f.id}">Scarica</button><button type="button" data-act="del" data-id="${f.id}" title="Elimina">✕</button></div>
+        </div>`).join("") : '<div class="file-meta">Nessun file in questa cartella.</div>'}</div>
+      <div class="file-meta">I file restano salvati solo su questo dispositivo.</div>`;
+  }
+  async function upload(fileList) {
+    const files = [...fileList];
+    if (!files.length || !current) return;
+    let msg = "";
+    try { await add(current, files); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
+    catch (err) { msg = err && err.name === "QuotaExceededError" ? "Spazio esaurito: libera qualche file e riprova." : "Caricamento non riuscito."; }
+    await refreshCounts();
+    await renderPanel(msg);
+  }
+
+  grid.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-folder]");
+    if (!b) return;
+    current = current === b.dataset.folder ? null : b.dataset.folder;
+    renderGrid();
+    renderPanel().then(() => { if (current) panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+  });
+  panel.addEventListener("change", (e) => { if (e.target.matches('input[type="file"]')) upload(e.target.files); });
+  panel.addEventListener("dragover", (e) => { const z = e.target.closest(".upload-zone"); if (z) { e.preventDefault(); z.classList.add("drag"); } });
+  panel.addEventListener("dragleave", (e) => { const z = e.target.closest(".upload-zone"); if (z) z.classList.remove("drag"); });
+  panel.addEventListener("drop", (e) => { const z = e.target.closest(".upload-zone"); if (!z) return; e.preventDefault(); z.classList.remove("drag"); upload(e.dataTransfer.files); });
+  panel.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    const act = b.dataset.act, id = Number(b.dataset.id);
+    if (act === "close") { current = null; renderGrid(); renderPanel(); return; }
+    if (act === "del") {
+      if (!confirm("Eliminare questo file?")) return;
+      try { await remove(id); } catch { /* ignora */ }
+      await refreshCounts(); await renderPanel(); return;
+    }
+    const rec = await get(id).catch(() => null);
+    if (!rec) return;
+    const url = URL.createObjectURL(rec.blob), a = document.createElement("a");
+    a.href = url;
+    if (act === "dl") a.download = rec.name; else { a.target = "_blank"; a.rel = "noopener"; }
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
+
+  refreshCounts();
 })();
 
 /* ═════════ OROLOGIO (una volta al secondo) ═════════ */
