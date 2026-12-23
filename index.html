@@ -278,9 +278,11 @@ const ARCHIVIO_GIORNI = [
   G("2026-12-17", "Libero", "Riposo", "08:00–10:00 Management delle Risorse Umane"),
   G("2026-12-18", "10:00 – 14:00", "Velocità e reattività (~2.100 m)", "Studio / esercitazioni"),
   G("2026-12-19", "14:00 – 19:00", "Riposo", "Ripasso"),
-  G("2026-12-20", "11:30 – 15:30", "Riposo", "Pianificazione")
+  G("2026-12-20", "11:30 – 15:30", "Riposo", "Pianificazione"),
+  G("2026-12-24", "15:00 - 19:00", "Non pianificato", "Non pianificato"),
+  G("2026-12-27", "17:00 - 21:00", "Non pianificato", "Non pianificato")
 ];
-/* Turni personali: soltanto nello storage del browser, mai nel repository. */
+/* I turni esplicitamente pubblici sono nell'archivio. Gli override privati restano nel browser. */
 const WORK_SHIFT_KEY = "alemau_panoramica_turni_privati_v1";
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_HM = /^([01]\d|2[0-3]):[0-5]\d$/;
