@@ -216,6 +216,22 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
     <div class="topic-header"><div class="topic-title-wrap"><h2>Lavoro</h2><span class="topic-rotator" id="lavoro-rotator">Turni &amp; date</span></div><span class="topic-dot-tag">Turni</span></div>
     <div class="pano-controls"><span class="pano-hint" id="lavoro-hint">Giorno al centro</span></div>
     <div class="lavoro-stage" id="lavoro-track"></div>
+    <div class="apple-card" id="private-work-shifts">
+      <div class="card-top"><h3>Turni privati</h3><span class="chip">Solo su questo dispositivo</span></div>
+      <p class="pano-hint">Gli orari qui inseriti o importati non sono pubblicati su GitHub.</p>
+      <form class="notes-bar" id="work-shift-form">
+        <label>Data <input id="work-date" type="date" required></label>
+        <label>Inizio <input id="work-start" type="time" required></label>
+        <label>Fine <input id="work-end" type="time" required></label>
+        <button type="submit">Salva turno</button>
+      </form>
+      <div id="work-private-list" class="notes-list"></div>
+      <div class="pano-controls">
+        <label class="pano-nav-btn" style="cursor:pointer">Importa turni Atlas <input id="work-import" type="file" accept=".json,application/json" hidden></label>
+        <button type="button" class="pano-nav-btn" id="work-export">Esporta JSON</button>
+      </div>
+      <div class="pano-hint" id="work-status" role="status"></div>
+    </div>
   </section>
 
   <section class="sec sec-reveal t-uni" id="universita">
@@ -255,7 +271,7 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 /* ═════════ DATI: qui aggiorni turni, piani e orari ═════════ */
 /* Le date sono AAAA-MM-GG: giorno e nome del giorno si ricavano da qui. */
 const G = (iso, lavoro, piscina, uni) => ({ iso, lavoro, piscina, uni });
-const GIORNI = [
+const ARCHIVIO_GIORNI = [
   G("2026-12-14", "17:00 – 21:00", "Forza e potenza (~2.400 m)", "10:00 Retail • 14:30 Brand / Tributario"),
   G("2026-12-15", "Libero", "Riposo", "14:30 Brand/Retail • 16:30 Risorse Umane"),
   G("2026-12-16", "10:00 – 14:00", "Resistenza aerobica (~2.700 m)", "12:00 Tributario • 14:30 Retail/Brand • 16:30 Risorse Umane"),
@@ -264,6 +280,45 @@ const GIORNI = [
   G("2026-12-19", "14:00 – 19:00", "Riposo", "Ripasso"),
   G("2026-12-20", "11:30 – 15:30", "Riposo", "Pianificazione")
 ];
+/* Turni personali: soltanto nello storage del browser, mai nel repository. */
+const WORK_SHIFT_KEY = "alemau_panoramica_turni_privati_v1";
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function isoLocal(d) {
+  return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+}
+function validShift(x) {
+  if (!x || typeof x !== "object" || typeof x.date !== "string" ||
+      !ISO_DAY.test(x.date) || !TIME_HM.test(x.start || "") || !TIME_HM.test(x.end || "") ||
+      x.end <= x.start) return null;
+  const d = new Date(x.date + "T12:00:00");
+  if (!Number.isFinite(d.getTime()) || isoLocal(d) !== x.date) return null;
+  return {date:x.date,start:x.start,end:x.end};
+}
+function readPrivateShifts() {
+  try {
+    const data = JSON.parse(localStorage.getItem(WORK_SHIFT_KEY) || '{"version":1,"shifts":[]}');
+    if (data.version !== 1 || !Array.isArray(data.shifts)) return [];
+    return data.shifts.map(validShift).filter(Boolean);
+  } catch { return []; }
+}
+function buildDays(now = new Date(), shifts = readPrivateShifts()) {
+  const days = new Map(ARCHIVIO_GIORNI.map(d => [d.iso, {...d}]));
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  monday.setDate(monday.getDate() - ((monday.getDay()+6)%7));
+  for (let i=0; i<14; i++) {
+    const d = new Date(monday); d.setDate(d.getDate()+i);
+    const iso = isoLocal(d);
+    if (!days.has(iso)) days.set(iso,G(iso,"Non comunicato","Non pianificato","Non pianificato"));
+  }
+  for (const raw of shifts) {
+    const sh=validShift(raw); if (!sh) continue;
+    const day = days.get(sh.date) || G(sh.date,"Non comunicato","Non pianificato","Non pianificato");
+    days.set(sh.date,{...day,lavoro:sh.start+" – "+sh.end});
+  }
+  return [...days.values()].sort((a,b)=>a.iso.localeCompare(b.iso));
+}
+const GIORNI = buildDays();
 const PALESTRA = [
   { titolo: "Scheda A", chip: "Petto • Bicipiti • Addome", righe: [
     ["Riscaldamento con bastone + serie a carico basso sul primo esercizio", "3 × 10"],
@@ -482,6 +537,56 @@ function createCarousel({ stage, count, start, cardClass, render, onActive,
   return { cards };
 }
 
+/* Gestione di turni importabili/esportabili nel formato usato da Atlas. */
+(function(){
+  const form=$("work-shift-form"), list=$("work-private-list"), status=$("work-status");
+  if (!form) return;
+  $("work-date").value=isoLocal(new Date());
+  function save(items) {
+    const sorted=[...items].sort((a,b)=>a.date.localeCompare(b.date));
+    try {
+      localStorage.setItem(WORK_SHIFT_KEY,JSON.stringify({version:1,shifts:sorted}));
+      if (JSON.parse(localStorage.getItem(WORK_SHIFT_KEY)).shifts.length !== sorted.length)
+        throw new Error("storage");
+    } catch { status.textContent="Impossibile salvare i turni in questo browser."; return; }
+    location.reload();
+  }
+  function render() {
+    list.replaceChildren();
+    for (const sh of readPrivateShifts().sort((a,b)=>a.date.localeCompare(b.date))) {
+      const row=document.createElement("div"); row.className="notes-item";
+      const text=document.createElement("span");
+      text.textContent=dayLabel(sh.date)+" ("+weekday(sh.date)+") · "+sh.start+"–"+sh.end;
+      const btn=document.createElement("button"); btn.type="button"; btn.className="del-note"; btn.textContent="Rimuovi";
+      btn.onclick=()=>{ if(confirm("Rimuovere questo turno?")) save(readPrivateShifts().filter(x=>x.date!==sh.date)); };
+      row.append(text,btn); list.append(row);
+    }
+    if (!list.children.length) status.textContent="Nessun turno privato ancora salvato.";
+  }
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const sh=validShift({date:$("work-date").value,start:$("work-start").value,end:$("work-end").value});
+    if(!sh){status.textContent="Controlla data e orario: la fine deve essere dopo l'inizio.";return;}
+    save([...readPrivateShifts().filter(x=>x.date!==sh.date),sh]);
+  });
+  $("work-import").addEventListener("change",async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    try {
+      if(f.size>1000000) throw new Error("size");
+      const d=JSON.parse(await f.text());
+      if(d.version!==1 || !Array.isArray(d.shifts) || !d.shifts.every(x=>validShift(x))) throw new Error("format");
+      const merged=new Map(readPrivateShifts().map(x=>[x.date,x]));
+      for(const sh of d.shifts) merged.set(sh.date,validShift(sh));
+      save([...merged.values()]);
+    } catch {status.textContent="File JSON non valido. Nessun turno modificato.";}
+  });
+  $("work-export").addEventListener("click",()=>{
+    const blob=new Blob([JSON.stringify({version:1,shifts:readPrivateShifts()},null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download="panoramica_turni.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+  });
+  render();
+})();
 /* ═════════ PANORAMICA / LAVORO / CIBO ═════════ */
 (function () {
   const hint = $("pano-hint"), rotator = $("panoramica-rotator");
