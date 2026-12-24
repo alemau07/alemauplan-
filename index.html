@@ -82,7 +82,8 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 .pano-nav-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:.78rem;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer}
 .pano-hint{font-family:var(--font-mono);font-size:.74rem;color:var(--muted)}
 .pano-stage,.lavoro-stage,.cibo-stage{position:relative;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;user-select:none;touch-action:pan-y}
-.pano-stage{height:360px;background:var(--surface)}
+.pano-stage{height:440px;background:var(--surface)}
+.atlas-inline-task{margin-top:3px;display:block;font-size:.81rem;line-height:1.35;overflow-wrap:anywhere;color:var(--ink)}.atlas-inline-task.done{text-decoration:line-through;opacity:.65}.atlas-task-list{max-height:85px;overflow:auto;overscroll-behavior:contain}.pano-card-body{max-height:290px;overflow-y:auto;overscroll-behavior:contain}
 .lavoro-stage{height:215px;background:var(--bg)}
 .cibo-stage{height:315px;background:var(--surface)}
 .pano-card,.lavoro-card,.cibo-card{position:absolute;top:50%;left:50%;background:#fff;border:1px solid var(--line-strong);border-radius:18px;display:flex;flex-direction:column;transform-origin:center;will-change:transform,opacity,filter}
@@ -188,14 +189,8 @@ body.notes-typing .home-scroll-fab{opacity:0;pointer-events:none}
 <main class="page">
   <section class="sec sec-reveal t-home" id="panoramica">
     <div class="topic-header"><div class="topic-title-wrap"><h1>Panoramica</h1><span class="topic-rotator" id="panoramica-rotator">Vista giornaliera</span></div><span class="topic-dot-tag">Agenda</span></div>
-    <div class="pano-controls"><span class="pano-hint" id="pano-hint">Trascina o tocca i lati</span></div>
+    <div class="pano-controls"><span class="pano-hint" id="pano-hint">Trascina o tocca i lati</span><span class="pano-hint" id="atlas-sync-status" title="Per collegare Atlas, pronuncia apri panoramica">Atlas: non collegato</span></div>
     <div class="pano-stage" id="panoramica-track"></div>
-    <div class="apple-card" id="atlas-private-agenda" style="margin-top:16px">
-      <div class="card-top"><h3>Agenda Atlas</h3><span class="chip">Solo sul PC</span></div>
-      <p class="pano-hint">Attivita, studio e promemoria sincronizzati con Atlas, senza pubblicare i tuoi dati.</p>
-      <div class="pano-controls"><a class="pano-nav-btn" style="text-decoration:none;display:inline-flex;align-items:center" href="http://127.0.0.1:8765/" target="_blank" rel="noopener noreferrer">Apri agenda privata</a></div>
-      <p class="pano-hint">Se richiesta l'associazione, di' ad Atlas &quot;apri agenda&quot;. Disponibile quando Atlas e acceso sul computer.</p>
-    </div>
   </section>
 
   <section class="sec sec-reveal t-palestra" id="palestra">
@@ -327,6 +322,33 @@ function buildDays(now = new Date(), shifts = readPrivateShifts()) {
   return [...days.values()].sort((a,b)=>a.iso.localeCompare(b.iso));
 }
 const GIORNI = buildDays();
+let atlasTasks=[], atlasShifts=[], atlasSignature="", panoCarousel=null, workCarousel=null, activePanoIso=null, activeWorkIso=null;
+function atlasDate(task){return typeof task.due==="string"&&ISO_DAY.test(task.due.slice(0,10))?task.due.slice(0,10):typeof task.day==="string"&&ISO_DAY.test(task.day)?task.day:isoLocal(new Date());}
+function atlasCategory(title){const t=title.toLowerCase();if(/\b(piscina|nuoto|nuotare)\b/.test(t))return "pool";if(/\b(palestra|allenamento|gym|workout)\b/.test(t))return "gym";if(/\b(studio|studiare|ripasso|ripassare|esame|universit|marketing|economia|tributario|retail|brand)\b/.test(t))return "uni";return "other";}
+function drawAtlasItems(){
+  for(const card of document.querySelectorAll("#panoramica-track .pano-card")){
+    const g=GIORNI[Number(card.dataset.i)];if(!g)continue;
+    const tasks=atlasTasks.filter(t=>atlasDate(t)===g.iso);
+    for(const slot of card.querySelectorAll("[data-atlas-category]")){
+      slot.replaceChildren();const group=tasks.filter(t=>atlasCategory(t.title)===slot.dataset.atlasCategory);
+      if(!group.length){slot.hidden=true;continue;}slot.hidden=false;
+      if(slot.dataset.atlasCategory==="other"){const label=document.createElement("b");label.textContent="Attività:";slot.append(label);}
+      for(const task of group){const item=document.createElement("span");item.className="atlas-inline-task"+(task.done?" done":"");const time=task.due&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(task.due)?task.due.slice(11,16)+" · ":"";item.textContent=(task.done?"✓ ":"• ")+time+task.title;slot.append(item);}
+    }
+  }
+}
+function applyAtlasData(data){
+  atlasTasks=Array.isArray(data.tasks)?data.tasks.filter(t=>t&&typeof t.title==="string").slice(0,1000):[];
+  atlasShifts=Array.isArray(data.shifts)?data.shifts.map(validShift).filter(Boolean):[];
+  const sig=JSON.stringify([atlasTasks,atlasShifts]);if(sig===atlasSignature)return;atlasSignature=sig;
+  const merged=new Map(readPrivateShifts().map(sh=>[sh.date,sh]));for(const sh of atlasShifts)merged.set(sh.date,sh);
+  const days=new Map(buildDays(new Date(),[...merged.values()]).map(d=>[d.iso,d]));for(const task of atlasTasks){const iso=atlasDate(task);if(!days.has(iso))days.set(iso,G(iso,"Non comunicato","Non pianificato","Non pianificato"));}
+  const previousPano=activePanoIso,previousWork=activeWorkIso;
+  GIORNI.splice(0,GIORNI.length,...[...days.values()].sort((a,b)=>a.iso.localeCompare(b.iso)));
+  if(panoCarousel)panoCarousel.replace(GIORNI.length,Math.max(0,GIORNI.findIndex(d=>d.iso===previousPano)));
+  if(workCarousel)workCarousel.replace(GIORNI.length,Math.max(0,GIORNI.findIndex(d=>d.iso===previousWork)));
+  drawAtlasItems();
+}
 const PALESTRA = [
   { titolo: "Scheda A", chip: "Petto • Bicipiti • Addome", righe: [
     ["Riscaldamento con bastone + serie a carico basso sul primo esercizio", "3 × 10"],
@@ -465,7 +487,7 @@ function todayIndex() {
 function createCarousel({ stage, count, start, cardClass, render, onActive,
   sideRatio = 0.34, sideMax = 280, scaleStep = 0.24, minScale = 0.68, fade = 0.46, minOpacity = 0.24, blur = 1.15, glow }) {
   stage.innerHTML = Array.from({ length: count }, (_, i) => `<article class="${cardClass}" data-i="${i}">${render(i)}</article>`).join("");
-  const cards = [...stage.children];
+  let cards = [...stage.children];
   stage.tabIndex = 0;
   let pos = start, target = start, drag = null, moved = false, lastActive = -1, raf = 0;
 
@@ -493,7 +515,7 @@ function createCarousel({ stage, count, start, cardClass, render, onActive,
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
   stage.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button")) return;
+    if (e.target.closest("button,.atlas-task-list")) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     drag = { x: e.clientX, pos, lastT: performance.now(), v: 0 }; moved = false;
     stage.setPointerCapture(e.pointerId);
@@ -542,7 +564,12 @@ function createCarousel({ stage, count, start, cardClass, render, onActive,
   });
   window.addEventListener("resize", layout, { passive: true });
   layout();
-  return { cards };
+  function replace(newCount,newStart){
+    if(raf)cancelAnimationFrame(raf);raf=0;drag=null;moved=false;count=newCount;pos=target=newStart;lastActive=-1;
+    stage.innerHTML=Array.from({length:count},(_,i)=>`<article class="${cardClass}" data-i="${i}">${render(i)}</article>`).join("");
+    cards=[...stage.children];layout();
+  }
+  return { get cards(){return cards}, replace };
 }
 
 /* Gestione di turni importabili/esportabili nel formato usato da Atlas. */
@@ -617,27 +644,27 @@ function createCarousel({ stage, count, start, cardClass, render, onActive,
     store.set(GYM_KEY, all);
     b.parentElement.innerHTML = gymHtml(iso);
   });
-  createCarousel({
+  panoCarousel=createCarousel({
     stage: $("panoramica-track"), count: GIORNI.length, start: todayIndex(),
     cardClass: "pano-card", glow: "rgba(0,102,255,.12)",
     render: (i) => { const g = GIORNI[i]; return `
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)">
         <strong class="pano-card-title">${dayLabel(g.iso)}</strong>
         <span style="font-family:var(--font-mono);font-size:.76rem;color:var(--muted);font-weight:700">${weekday(g.iso)}</span></div>
-      <div class="pano-card-body">${row("Lavoro", g.lavoro)}${row("Piscina", g.piscina)}<div><b style="color:var(--ink)">Palestra:</b> <span>${gymHtml(g.iso)}</span></div>${row("Università", g.uni)}</div>`; },
-    onActive: (i) => { const g = GIORNI[i]; hint.textContent = `${dayLabel(g.iso)} (${weekday(g.iso)})`; rotator.textContent = `${dayLabel(g.iso)} // ${weekday(g.iso)}`; }
+      <div class="pano-card-body">${row("Lavoro", g.lavoro)}<div>${row("Piscina",g.piscina)}<div class="atlas-task-list" data-atlas-category="pool" hidden></div></div><div><b style="color:var(--ink)">Palestra:</b> <span>${gymHtml(g.iso)}</span><div class="atlas-task-list" data-atlas-category="gym" hidden></div></div><div>${row("Università",g.uni)}<div class="atlas-task-list" data-atlas-category="uni" hidden></div></div><div class="atlas-task-list" data-atlas-category="other" hidden></div></div>`; },
+    onActive: (i) => { const g = GIORNI[i]; activePanoIso=g.iso;hint.textContent = `${dayLabel(g.iso)} (${weekday(g.iso)})`; rotator.textContent = `${dayLabel(g.iso)} // ${weekday(g.iso)}`; }
   });
 })();
 
 (function () {
   const hint = $("lavoro-hint"), rotator = $("lavoro-rotator");
-  createCarousel({
+  workCarousel=createCarousel({
     stage: $("lavoro-track"), count: GIORNI.length, start: todayIndex(),
     cardClass: "lavoro-card", glow: "rgba(16,185,75,.14)", sideMax: 265, scaleStep: 0.18, minScale: 0.76, fade: 0.16, minOpacity: 0.72, blur: 0,
     render: (i) => { const g = GIORNI[i]; return `
       <div style="font-size:.76rem;font-weight:700;color:var(--muted)">${dayLabel(g.iso)} • ${weekday(g.iso)}</div>
       <div style="font-size:1.12rem;font-weight:800;margin-top:4px">${g.lavoro}</div>`; },
-    onActive: (i) => { const g = GIORNI[i]; hint.textContent = `${dayLabel(g.iso)} (${weekday(g.iso)})`; rotator.textContent = `${dayLabel(g.iso)} // ${g.lavoro}`; }
+    onActive: (i) => { const g = GIORNI[i]; activeWorkIso=g.iso;hint.textContent = `${dayLabel(g.iso)} (${weekday(g.iso)})`; rotator.textContent = `${dayLabel(g.iso)} // ${g.lavoro}`; }
   });
 })();
 
@@ -1153,7 +1180,19 @@ gameCanvas.addEventListener("click", (e) => {
 </script>
 <script>
 /* Registra il service worker (solo online su https o localhost, non da file locale) */
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+// Local Atlas read-only connection: no personal data is saved online or in the public cache.
+(function(){
+  const status=document.getElementById("atlas-sync-status");let token="",busy=false,connected=false;
+  try {const m=location.hash.match(/^#atlas=([A-Za-z0-9_-]{43})$/);if(m){sessionStorage.setItem("atlas_day_view",m[1]);history.replaceState(null,"",location.pathname+location.search);}token=sessionStorage.getItem("atlas_day_view")||"";}catch{}
+  if(!token){status.textContent="Atlas: di' apri panoramica per collegare";return;}
+  async function refresh(){if(busy)return;busy=true;try{
+    const endpoint=location.hostname==="127.0.0.1"?location.origin+"/api/panoramica":"http://127.0.0.1:8765/api/panoramica";
+    const response=await fetch(endpoint,{headers:{Authorization:"Bearer "+token},credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(3000)});
+    if(!response.ok)throw Error("Disconnected");applyAtlasData(await response.json());connected=true;status.textContent="Atlas: sincronizzato";
+  }catch{if(connected){applyAtlasData({tasks:[],shifts:[]});connected=false;}status.textContent="Atlas: collegamento non disponibile";status.title="Apri Panoramica da Atlas e consenti, se richiesto, l'accesso alla rete locale.";if(location.hostname!=="127.0.0.1"){const link=document.createElement("a");link.href="http://127.0.0.1:8765/panoramica/#atlas="+token;link.textContent=" Apri vista locale";link.rel="noopener noreferrer";status.append(link);}}finally{busy=false;}}
+  refresh();setInterval(()=>{if(!document.hidden)refresh();},2000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+})();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http") && location.hostname!=="127.0.0.1") {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 </script>
