@@ -268,6 +268,7 @@ const ARCHIVIO_GIORNI = [
   G("2026-12-27", "17:00 - 21:00", "Non pianificato", "Non pianificato")
 ];
 /* I turni esplicitamente pubblici sono nell'archivio. Gli override privati restano nel browser. */
+let publishedShifts=[];
 const WORK_SHIFT_KEY = "alemau_panoramica_turni_privati_v1";
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_HM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -298,7 +299,7 @@ function buildDays(now = new Date(), shifts = readPrivateShifts()) {
     const iso = isoLocal(d);
     if (!days.has(iso)) days.set(iso,G(iso,"Libero","Non pianificato","Non pianificato"));
   }
-  for (const raw of shifts) {
+  for (const raw of [...shifts,...publishedShifts]) {
     const sh=validShift(raw); if (!sh) continue;
     const day = days.get(sh.date) || G(sh.date,"Libero","Non pianificato","Non pianificato");
     days.set(sh.date,{...day,lavoro:sh.start+" – "+sh.end});
@@ -324,7 +325,7 @@ function drawAtlasItems(){
 function applyAtlasData(data){
   atlasTasks=Array.isArray(data.tasks)?data.tasks.filter(t=>t&&typeof t.title==="string").slice(0,1000):[];
   atlasShifts=Array.isArray(data.shifts)?data.shifts.map(validShift).filter(Boolean):[];
-  const sig=JSON.stringify([atlasTasks,atlasShifts]);if(sig===atlasSignature)return;atlasSignature=sig;
+  const sig=JSON.stringify([atlasTasks,atlasShifts,publishedShifts]);if(sig===atlasSignature)return;atlasSignature=sig;
   const merged=new Map(readPrivateShifts().map(sh=>[sh.date,sh]));for(const sh of atlasShifts)merged.set(sh.date,sh);
   const days=new Map(buildDays(new Date(),[...merged.values()]).map(d=>[d.iso,d]));for(const task of atlasTasks){const iso=atlasDate(task);if(!days.has(iso))days.set(iso,G(iso,"Libero","Non pianificato","Non pianificato"));}
   const previousPano=activePanoIso,previousWork=activeWorkIso;
@@ -1114,6 +1115,25 @@ gameCanvas.addEventListener("click", (e) => {
 </script>
 <script>
 /* Registra il service worker (solo online su https o localhost, non da file locale) */
+// Only work shifts explicitly published by Alessandro. The existing two carousels
+// are refreshed without uploading private tasks, profile, or the local Atlas token.
+(function(){
+  if(location.protocol!=="https:" || location.hostname!=="alemau07.github.io")return;
+  let busy=false;
+  async function refreshPublishedShifts(){
+    if(busy)return;busy=true;
+    try{
+      const response=await fetch("./turni-pubblici.json",{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+      if(!response.ok)return;
+      const data=await response.json();if(data.version!==1||!Array.isArray(data.shifts))return;
+      const rows=data.shifts.slice(0,2000).map(validShift).filter(Boolean);
+      if(JSON.stringify(rows)===JSON.stringify(publishedShifts))return;
+      publishedShifts=rows;applyAtlasData({tasks:atlasTasks,shifts:atlasShifts});
+    }catch{}finally{busy=false;}
+  }
+  refreshPublishedShifts();setInterval(()=>{if(!document.hidden)refreshPublishedShifts();},30000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshPublishedShifts();});
+})();
 // Local Atlas read-only connection: no personal data is saved online or in the public cache.
 (function(){
   const status=document.getElementById("atlas-sync-status");let token="",busy=false,connected=false;
