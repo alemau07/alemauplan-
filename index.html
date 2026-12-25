@@ -277,10 +277,11 @@ function isoLocal(d) {
 }
 function validShift(x) {
   if (!x || typeof x !== "object" || typeof x.date !== "string" ||
-      !ISO_DAY.test(x.date) || !TIME_HM.test(x.start || "") || !TIME_HM.test(x.end || "") ||
-      x.end <= x.start) return null;
+      !ISO_DAY.test(x.date)) return null;
   const d = new Date(x.date + "T12:00:00");
   if (!Number.isFinite(d.getTime()) || isoLocal(d) !== x.date) return null;
+  if (x.status==="Ferie" || x.status==="Libero") return {date:x.date,status:x.status};
+  if (!TIME_HM.test(x.start || "") || !TIME_HM.test(x.end || "") || x.end<=x.start) return null;
   return {date:x.date,start:x.start,end:x.end};
 }
 function readPrivateShifts() {
@@ -302,7 +303,7 @@ function buildDays(now = new Date(), shifts = readPrivateShifts()) {
   for (const raw of [...shifts,...publishedShifts]) {
     const sh=validShift(raw); if (!sh) continue;
     const day = days.get(sh.date) || G(sh.date,"Libero","Non pianificato","Non pianificato");
-    days.set(sh.date,{...day,lavoro:sh.start+" – "+sh.end});
+    days.set(sh.date,{...day,lavoro:sh.status || (sh.start+" – "+sh.end)});
   }
   return [...days.values()].sort((a,b)=>a.iso.localeCompare(b.iso));
 }

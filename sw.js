@@ -1,6 +1,6 @@
 /* Service worker: l'app funziona offline. Mostra subito la copia salvata e intanto
    scarica quella nuova, che compare alla riapertura successiva. */
-const CACHE = "panoramica-v12";
+const CACHE = "panoramica-v13";
 const FILES = ["./", "index.html", "turni-pubblici.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
